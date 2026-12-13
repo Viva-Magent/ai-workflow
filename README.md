@@ -7,7 +7,9 @@
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
 - [60 个技能](./skills/) 包括 36 个任务技能和 24 条工程原则。
-- [子 Agent](./agents/) 包含任务执行和注释审查两个角色。
+- Codex 子 Agent 包括[任务执行](./agents/poteto-agent.toml)和[注释审查](./agents/comment-sicko.toml)两个角色。
+
+将所需的 TOML 文件放入项目的 `.codex/agents/` 或个人的 `~/.codex/agents/` 目录。两个角色都沿用 Codex 的模型和推理设置。`poteto-agent` 还需要访问 [poteto-mode](./skills/poteto-mode/SKILL.md)，委派任务时可提供该文件的绝对路径。
 - [使用指南](./docs/guide/README.md) 保留上游示例，供理解各个流程时参考。
 
 本仓库已移除 Cursor 插件安装包和 Benny 自动化。部分技能仍依赖上游的模型配置、子 Agent 类型或外部工具。使用前请核对运行环境。克隆仓库不会自动将这些技能安装到 Codex。
