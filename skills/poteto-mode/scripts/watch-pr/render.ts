@@ -33,6 +33,8 @@ function reviewCell(row: T.PrSnapshot): string {
 function mergeCell(row: T.PrSnapshot): string {
   if (row.kind === "merged") return "✅ merged";
   if (row.kind === "closed") return "❌ closed";
+  if (row.facts.mergeStateStatus === "BEHIND") return "⚠️ behind base";
+  if (row.facts.reviewDecision === "REVIEW_REQUIRED") return "⏳ approval required";
   if (row.facts.isDraft) return "⏸ draft";
   if (row.facts.reviewDecision === "CHANGES_REQUESTED")
     return "⚠️ changes requested";
@@ -105,12 +107,13 @@ function renderBlocker(blocker: T.MergeBlocker | StatusQueryBlocker): string {
       ].join("\n");
     }
     case "merge-gate": {
-      const action =
-        blocker.reason === "closed-without-merge"
-          ? "restore or remove the closed PR from the queued stack"
-          : blocker.reason === "draft-pr"
-            ? "mark the PR ready for review before waiting for the merge queue"
-            : "resolve the changes-requested review before waiting for the merge queue";
+      const action = {
+        "closed-without-merge": "restore or remove the closed PR from the queued stack",
+        "draft-pr": "mark the PR ready for review before waiting for the merge queue",
+        "changes-requested": "resolve the changes-requested review before waiting for the merge queue",
+        "rebase-needed": "report the branch behind its base and wait for the owner to update it",
+        "approval-required": "wait for the required review approval",
+      }[blocker.reason];
       return [
         `BLOCKER: ${blocker.reason}`,
         `pr=${blocker.pr.number}`,

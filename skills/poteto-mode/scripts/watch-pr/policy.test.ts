@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { renderStatusTable } from "./render.ts";
 import { WatcherQueryError } from "./github.ts";
 import {
   applyQueueSnapshot,
@@ -197,6 +198,24 @@ it("attributes a stack wait to the PR whose checks are pending, not the bottom",
     pending: [{ name: "upstack-build" }],
   });
 });
+
+for (const [facts, reason, label] of [
+  [{ mergeStateStatus: "BEHIND" }, "rebase-needed", "behind base"],
+  [{ mergeStateStatus: "BLOCKED", reviewDecision: "REVIEW_REQUIRED" }, "approval-required", "approval required"],
+] as const) {
+  it(`blocks single and stacked PRs on ${reason} despite green CI`, async () => {
+    const row = await readSnapshot({
+      reader: fakeReader({ facts }),
+      context: context(12),
+      pendingHistory: "omit",
+      allowDraft: false,
+    });
+    const expected = { kind: "blocker", blocker: { kind: "merge-gate", reason } };
+    expect(renderStatusTable([row])).toContain(label);
+    expect(classifyPr(row)).toMatchObject(expected);
+    expect(selectTierMajorStackDecision([row])).toMatchObject(expected);
+  });
+}
 
 it("waits on a draft while checks are pending, then reports the draft gate", async () => {
   const pending = await readSnapshot({

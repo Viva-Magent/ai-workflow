@@ -1,8 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import {
   ChecksUnavailable,
   WatcherQueryError,
@@ -470,29 +467,28 @@ describe("context and stack discovery", () => {
   });
 
   it("requests and parses fork identity from gh before stack discovery", () => {
-    const directory = mkdtempSync(join(tmpdir(), "watch-pr-fork-"));
-    try {
-      writeFileSync(join(directory, "gh"), `#!/bin/sh
-case "$*" in
-  *number,headRefName,baseRefName,isCrossRepository*) ;;
-  *) exit 2 ;;
-esac
-printf '%s\\n' '[{"number":42,"headRefName":"feature","baseRefName":"main","isCrossRepository":true}]'
-`, { mode: 0o755 });
-      const program = `import { GhGitHubReader } from ${JSON.stringify(import.meta.dir + "/github.ts")};
-        console.log(JSON.stringify(await new GhGitHubReader().openPullRequests({ owner: "owner", repo: "repo" })));`;
-      const child = spawnSync(process.execPath, ["-e", program], {
-        encoding: "utf8", timeout: 2000,
-        env: { ...process.env, PATH: directory + ":" + process.env.PATH },
-      });
-      expect(child.error).toBeUndefined();
-      expect(child.status).toBe(0);
-      expect(JSON.parse(child.stdout)).toEqual([
-        { number: 42, headRefName: "feature", baseRefName: "main", isCrossRepository: true },
-      ]);
-    } finally {
-      rmSync(directory, { recursive: true, force: true });
-    }
+    const program = `import { mock } from "bun:test";
+      import { spawn } from "node:child_process";
+      const launch = spawn;
+      mock.module("node:child_process", () => ({
+        spawn(command, args, opts) {
+          const fields = args[args.indexOf("--json") + 1]?.split(",");
+          if (!args.includes("--json") || command !== "gh" || args[0] !== "pr" || args[1] !== "list" ||
+              !["number", "headRefName", "baseRefName", "isCrossRepository"].every(k => fields?.includes(k))) throw Error("unexpected gh request");
+          const data = [{number:42,headRefName:"feature",baseRefName:"main",isCrossRepository:true}];
+          return launch(process.execPath, ["-e", "console.log(" + JSON.stringify(JSON.stringify(data)) + ")"], opts);
+        }
+      }));
+      const { GhGitHubReader } = await import(${JSON.stringify(import.meta.dir + "/github.ts")});
+      console.log(JSON.stringify(await new GhGitHubReader().openPullRequests({ owner: "owner", repo: "repo" })));`;
+    const child = spawnSync(process.execPath, ["-e", program], {
+      encoding: "utf8", timeout: 3000,
+    });
+    expect(child.error).toBeUndefined();
+    expect(child.status, child.stderr).toBe(0);
+    expect(JSON.parse(child.stdout)).toEqual([
+      { number: 42, headRefName: "feature", baseRefName: "main", isCrossRepository: true },
+    ]);
   });
 
 });
