@@ -8,13 +8,13 @@
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
 - [60 个技能](./skills/) 包括 36 个任务技能和 24 条工程原则。
-- Codex 子 Agent 包括[任务执行](./agents/poteto-agent.toml)和[注释审查](./agents/comment-sicko.toml)两个角色。
+- [角色定义](./agents/) 保留上游 Markdown 格式。Codex 使用同名 TOML 文件，包括[任务执行](./agents/poteto-agent.toml)和[注释审查](./agents/comment-sicko.toml)两个角色。
 - [使用指南](./docs/guide/README.md) 保留上游示例，供理解各个流程时参考。
 
 ## 交给 agent 安装
 
 ```text
-请为 Codex 安装 https://github.com/Viva-Magent/ai-workflow 的 codex 分支。
+请为 Codex 本地项目安装 https://github.com/Viva-Magent/ai-workflow 的 main 分支。
 优先使用已有的本地副本。Windows 用 Junction，Linux 用符号链接。
 将 ~/.agents/skills 指向仓库的 skills，将 ~/.codex/agents 指向仓库的 agents。
 若设置了 CODEX_HOME，第二个路径改用其下的 agents 目录。
@@ -77,7 +77,7 @@
 | [`/interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
 | [`/automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`/make-bot-ui`](./skills/make-bot-ui/SKILL.md) | you want a page or dashboard whose buttons wake a Grok Bot over a webhook, including the sender-key handoff and Tailscale. |
-| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | you want to pick which models pstack uses per role. detects your models and writes a config rule. |
+| [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | Check model inheritance in Codex or configure role models in Cursor. |
 | [`/reflect`](./skills/reflect/SKILL.md) | a long task landed and you want the recipe captured as a skill edit. |
 | [`/correct`](./skills/correct/SKILL.md) | you keep correcting agents for the same mistakes. mines history for mistake classes, fixes each at the highest level that works (architecture, then types, lint, and ci, then tests, with docs last), and keeps a table pairing each rule with what enforces it. |
 | [`/no-prose`](./skills/no-prose/SKILL.md) | you want to cut agent-facing markdown bloat. inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
