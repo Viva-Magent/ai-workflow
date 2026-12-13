@@ -1,4 +1,4 @@
-"""Check the shared pstack source tree with Python 3.11+ and PyYAML."""
+"""Check the Codex workflow source tree with Python 3.11+ and PyYAML."""
 
 import argparse
 import os
@@ -12,13 +12,21 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 MODE = SKILLS / "poteto-mode"
-ADAPTER = ROOT / "docs/harness/codex.md"
-CHECKLIST = ADAPTER.with_name("playbook-checks.md")
+CHECKLIST = ROOT / "docs/harness/playbook-checks.md"
 SKILL_FIELDS = {"name", "description", "license", "allowed-tools", "metadata"}
-HOST_CALLS = re.compile(
-    r"\.cursor/|pstack-models\.mdc|subagent_type|generalPurpose|AskQuestion|"
-    r"agent-transcripts/|/create-skill\b|cursor-team-kit|api2\.cursor\.sh"
+LEGACY = re.compile(
+    r"\b(?:Cursor|Claude|Gemini|AskQuestion|generalPurpose|subagent_type|run_in_background|"
+    r"cloud_base_branch|agent-transcripts|cursor-team-kit|pstack-models\.mdc)\b|"
+    r"(?:harness/codex|harness/claude-code|poteto-agent|comment-sicko)\.md\b|"
+    r"(?<![\w/])/(?:loop|deslop|create-skill)\b",
+    re.I,
 )
+
+
+def check_instructions(path, text, errors):
+    match = LEGACY.search(text)
+    if match:
+        errors.append(f"{path.relative_to(ROOT)}: obsolete runtime dependency {match[0]!r}")
 
 
 def check(root_links=False):
@@ -41,8 +49,6 @@ def check(root_links=False):
             errors.append(f"{rel}: missing from README")
         text = path.read_text("utf-8")
         if path.name != "SKILL.md":
-            if re.search(r"`(?:claude|gemini)-[a-z0-9.-]+`", text):
-                errors.append(f"{rel}: use host model defaults")
             continue
         parts = text.split("---", 2)
         if len(parts) != 3 or parts[0]:
@@ -67,25 +73,34 @@ def check(root_links=False):
             errors.append(f"{rel}: name does not match directory")
         elif not isinstance(fields.get("description"), str) or not fields["description"].strip():
             errors.append(f"{rel}: missing description")
-        if HOST_CALLS.search(parts[2]) and "../../docs/harness/codex.md" not in parts[2]:
-            errors.append(f"{rel}: host-specific instructions without a Codex entry point")
+
 
     for name in ("poteto-agent", "comment-sicko"):
         agent = ROOT / "agents" / name
-        if not agent.with_suffix(".md").is_file():
-            errors.append(f"{name}: missing upstream Markdown role")
-        data = tomllib.loads(agent.with_suffix(".toml").read_text("utf-8"))
+        role = agent.with_suffix(".toml")
+        try:
+            raw = role.read_text("utf-8")
+            check_instructions(role, raw, errors)
+            data = tomllib.loads(raw)
+        except (OSError, tomllib.TOMLDecodeError) as exc:
+            errors.append(f"{name}: {exc}")
+            continue
         if data.get("name") != name or not all(
             isinstance(data.get(key), str) and data[key].strip()
             for key in ("description", "developer_instructions")
         ):
             errors.append(f"{name}: invalid Codex role")
 
-    for path in [ROOT / "README.md", ADAPTER, CHECKLIST, MODE / "worker.md", *skills, *flows]:
-        body = re.sub(r"^```.*?^```", "", path.read_text("utf-8"), flags=re.M | re.S)
+    instructions = [MODE / "worker.md", *skills, *flows, *SKILLS.glob("*/references/**/*.md")]
+    for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md"), *instructions]:
+        text = path.read_text("utf-8")
+        if path in instructions:
+            check_instructions(path, text, errors)
+        body = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
         for ref in re.findall(r"\]\((\.{1,2}/[^ )#]+)", body):
             if not (path.parent / ref).exists():
                 errors.append(f"{path.relative_to(ROOT)}: broken link {ref}")
+
 
     if root_links:
         home = Path.home()

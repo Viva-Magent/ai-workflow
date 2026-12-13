@@ -2,8 +2,8 @@
 
 Use this step when the requested delivery includes a pull request. Otherwise finish with local verification and report the result. Commit or push only within the user's instructions.
 
-Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run `/deslop` from `cursor-team-kit` over the diff before commit.
+Check the base branch, the actual diff and the repository checks. Keep unrelated changes out. Use a separate worktree for concurrent edits. Preserve existing history unless a rewrite was requested.
 
 Title: `type(scope): subject`, naming a real symbol when one carries the change. Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`.
 
-Stack follow-ups by base branch. Open PRs ready, through the run's PR tool with `draft: false`. Without one, use `gh pr create` without `--draft`, or `origin pr create --status open` when Origin's CLI resolves the repository. Opening a PR does not start a babysit.
+Prefer the connected GitHub integration, otherwise use an authenticated repository CLI. Default to a draft unless the user requests a ready PR. Confirm the URL and base branch after creation. Monitoring and merging require separate authorization.

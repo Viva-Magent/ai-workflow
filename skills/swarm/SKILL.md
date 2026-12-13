@@ -1,15 +1,13 @@
 ---
 name: swarm
-description: "Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
+description: "Fan out N parallel workers, drain them, and return one report. Use for $swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 ---
 
 # Swarm
 
-**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
-
 ## Start
 
-Open a todolist with one entry per phase before launching anything.
+Plan one step per phase before launching workers.
 
 1. Frame
 2. Fan out
@@ -20,14 +18,14 @@ Open a todolist with one entry per phase before launching anything.
 
 1. State the done predicate and the artifact or report the swarm must return.
 2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Pick the worker model from the `swarm workers` line in `~/.cursor/rules/pstack-models.mdc`. If the rule or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If the Task tool rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
+3. Use the available Codex roles. Omit model and reasoning overrides unless the user requests specific supported settings. Report same-model runs as such. If independent workers are unavailable, execute feasible checks locally and flag unverified coverage.
 4. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
 
 ## Phase B: Fan out
 
-Spawn all N workers in one message with `subagent_type: generalPurpose`, `environment: "cloud"`, `run_in_background: true`, and the step 3 model, left unset for `auto` or `inherit-parent`. Use `environment: "local"` only when the worker needs access to something on the user's computer.
+Use `spawn_agent` within the available concurrency limit. Use `agent_type="default"` for general tasks, `explorer` for specific read-only code questions and `worker` for scoped edits when available. Tell editors who owns each path and to preserve other changes. Keep writes disjoint or use separate worktrees.
 
-When a worker must start from a non-default pushed branch, pass `cloud_base_branch`.
+Give each worker the actual working directory and base revision. Track IDs and collect results using `wait_agent`. Verify the resulting changes.
 
 Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
 
