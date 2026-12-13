@@ -40,7 +40,7 @@
 | 上游角色 | Codex 角色 | 职责 |
 | --- | --- | --- |
 | `poteto-agent` | [poteto-agent](../../agents/poteto-agent.toml) | 完成单项开发或调查任务。 |
-| `comment-sicko` | [comment-sicko](../../agents/comment-sicko.toml) | 会删除范围内的注释。只读审查时跳过删除步骤。 |
+| `comment-sicko` | [comment-sicko](../../agents/comment-sicko.toml) | 会删除范围内的注释。只读审查由主对话完成，不调用此角色。 |
 | `generalPurpose` | `default` | 处理通用任务。只读探索可选 `explorer`。 |
 
 两个角色的 TOML 文件都省略了 `model` 和 `model_reasoning_effort`。委派时默认省略 `model` 和 `reasoning_effort`。未设置子 Agent 默认值时继承父 Agent 的模型和推理强度。用户指定模型时先确认当前环境支持。多名 Agent 使用同一模型时，只能称为同模型复核。
