@@ -8,11 +8,175 @@
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
 - [60 个技能](./skills/) 包括 36 个任务技能和 24 条工程原则。
 - Codex 子 Agent 包括[任务执行](./agents/poteto-agent.toml)和[注释审查](./agents/comment-sicko.toml)两个角色。
-
-将所需的 TOML 文件放入项目的 `.codex/agents/` 或个人的 `~/.codex/agents/` 目录。两个角色都沿用 Codex 的模型和推理设置。`poteto-agent` 还需要访问 [poteto-mode](./skills/poteto-mode/SKILL.md)，委派任务时可提供该文件的绝对路径。
 - [使用指南](./docs/guide/README.md) 保留上游示例，供理解各个流程时参考。
 
-本仓库已移除 Cursor 插件安装包和 Benny 自动化。部分技能仍依赖上游的模型配置、子 Agent 类型或外部工具。使用前请核对运行环境。克隆仓库不会自动将这些技能安装到 Codex。
+## 给 Codex 关联整个目录
+
+在本机使用 `codex` 分支，把两个用户目录直接连到仓库。其他本地项目也能使用这套工作流。先检查仓库来源和分支，确认你信任其中的指令。
+
+| Codex 读取的用户目录 | 指向仓库内的目录 |
+| --- | --- |
+| `~/.agents/skills` | `skills/`，含 60 个技能与 22 套工作流 |
+| `~/.codex/agents` | `agents/`，含两个 TOML 子 Agent |
+
+如果设置了 `CODEX_HOME`，第二行改用该路径下的 `agents/`。已有的 `~/.codex/skills/` 保持不变。两个角色沿用 Codex 的模型和推理设置。
+
+> **链接两端共享文件。** 从用户目录修改或删除文件也会改动仓库。切换分支、更新源码和新增技能会影响所有已关联的本地项目。请保留这个目录的位置，并让它停留在 `codex` 分支。
+
+### 交给 Codex 安装
+
+复制下面的提示词，或展开后面的手动步骤。两种方式任选其一。
+
+```text
+请在当前机器为 Codex 本地项目关联 ai-workflow 的整个 skills 和 agents 目录。
+使用 https://github.com/Viva-Magent/ai-workflow 的 codex 分支。先检查当前目录和已有仓库。
+如果没有本地副本，请克隆到用户主目录下的 ai-workflow，已有同名目录时不要覆盖。
+不要切换正在使用的分支。先核对 skills/poteto-mode/SKILL.md 和两个 Agent 的 TOML 文件。
+
+请按仓库 README 操作。Windows 用 PowerShell 的 Junction，Linux 用 Bash 的符号链接。
+将用户级 ~/.agents/skills 指向仓库的 skills，将 CODEX_HOME 下的 agents 指向仓库的 agents。
+CODEX_HOME 未设置时用 ~/.codex。保留 ~/.codex/skills 和其他个人配置。
+先检查两个目标，已有正确链接就跳过。遇到非空目录、普通文件或其他链接时停止并报告冲突。
+只允许替换空目录，不要递归删除。验证链接目标、技能和 Agent 数量，并检查 Codex 的实际识别结果。
+报告无法验证的部分和安全解除链接的方法。
+```
+
+### 手动安装
+
+已有本地副本时，直接在 `codex` 分支的仓库根目录打开终端。首次克隆可在 Windows PowerShell 或 Linux Bash 中运行以下命令。
+
+```sh
+git clone --branch codex https://github.com/Viva-Magent/ai-workflow.git
+cd ai-workflow
+```
+
+两个脚本都会先检查路径。已有正确链接时可重复运行。遇到非空目录或其他链接时，先检查并单独处理已有内容，再重试。脚本只替换空目录。
+
+<details>
+<summary>Windows · PowerShell 7 · 目录联接（Junction）</summary>
+
+使用本地磁盘上的目录，可跨盘符。示例仓库在 `D:\ai-workflow` 时，先执行 `Set-Location -LiteralPath 'D:\ai-workflow'`。
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $repo = (Get-Location).Path
+    $config = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
+    $links = [ordered]@{
+        "$HOME\.agents\skills" = "$repo\skills"
+        "$config\agents"       = "$repo\agents"
+    }
+    foreach ($file in 'skills\poteto-mode\SKILL.md','agents\poteto-agent.toml','agents\comment-sicko.toml') {
+        if (!(Test-Path -LiteralPath "$repo\$file" -PathType Leaf)) { throw "Missing $file" }
+    }
+    $pending = @()
+    foreach ($dst in $links.Keys) {
+        $item = Get-Item -LiteralPath $dst -Force -ErrorAction SilentlyContinue
+        if ($item) {
+            if ($item.LinkType -eq 'Junction' -and $item.Target -eq $links[$dst]) { continue }
+            if (!$item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                (Get-ChildItem -LiteralPath $dst -Force)) { throw "Conflict at $dst" }
+        }
+        $pending += $dst
+    }
+    foreach ($dst in $pending) {
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $dst))
+        if (Test-Path -LiteralPath $dst) { [IO.Directory]::Delete($dst, $false) }
+        New-Item -ItemType Junction -Path $dst -Target $links[$dst] | Out-Null
+    }
+    Get-Item -LiteralPath @($links.Keys) | Select-Object FullName, LinkType, Target
+}
+```
+
+</details>
+
+<details>
+<summary>Linux · Bash 4.4+ 和 GNU coreutils · 符号链接</summary>
+
+在运行 Codex 的 Linux 环境中执行，使用当前用户的主目录。无需 sudo。
+
+```bash
+(
+  set -eu
+  repo=$(pwd -P)
+  config=${CODEX_HOME:-"$HOME/.codex"}
+  for file in skills/poteto-mode/SKILL.md agents/{poteto-agent,comment-sicko}.toml; do
+    [[ -f "$repo/$file" ]] || { echo "Missing $file" >&2; exit 1; }
+  done
+  pending=()
+  for dst in "$HOME/.agents/skills" "$config/agents"; do
+    src="$repo/${dst##*/}"
+    if [[ -L "$dst" && $(readlink "$dst") == "$src" ]]; then continue; fi
+    if [[ -L "$dst" || ( -e "$dst" && ! -d "$dst" ) ]] ||
+       [[ -d "$dst" && -n $(ls -A -- "$dst") ]]; then
+      echo "Conflict at $dst" >&2
+      exit 1
+    fi
+    pending+=("$dst")
+  done
+  mkdir -p -- "$HOME/.agents" "$config"
+  for dst in "${pending[@]}"; do
+    if [[ -d "$dst" ]]; then rmdir -- "$dst"; fi
+    ln -sT -- "$repo/${dst##*/}" "$dst"
+  done
+  ls -ld -- "$HOME/.agents/skills" "$config/agents"
+)
+```
+
+</details>
+
+### 验证加载
+
+1. 对照上表检查脚本输出的两个目标路径。Windows 应显示 `Junction`，Linux 应显示指向仓库目录的箭头。
+2. 在 ChatGPT 桌面端新建一个 Codex 本地项目对话，在技能列表里查找 `poteto-mode`。列表尚未刷新时重启应用。可用下列提示词做一次只读检查。
+
+```text
+$poteto-mode 请只读检查当前项目。选择 investigation 工作流，列出项目入口、
+主要模块和一条可运行的验证命令，标出参考的文件。不要修改文件或提交代码。
+```
+
+识别技能和角色只验证了入口。部分流程还依赖 Cursor 工具或模型配置。委派给 `poteto-agent` 时，可提供 [poteto-mode](./skills/poteto-mode/SKILL.md) 的绝对路径。参见 [Codex 技能目录](https://learn.chatgpt.com/docs/build-skills)和[自定义子 Agent](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
+
+### 解除关联
+
+在安装时的同一个仓库根目录运行。以下命令只移除指向本仓库的联接或符号链接，保留仓库文件。不要递归删除链接下的内容。
+
+<details>
+<summary>Windows · PowerShell 7</summary>
+
+```powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $repo = (Get-Location).Path
+    $config = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$HOME\.codex" }
+    foreach ($dst in "$HOME\.agents\skills","$config\agents") {
+        $item = Get-Item -LiteralPath $dst -Force -ErrorAction SilentlyContinue
+        if ($item -and $item.LinkType -eq 'Junction' -and $item.Target -eq "$repo\$($item.Name)") {
+            [IO.Directory]::Delete($dst, $false)
+        }
+    }
+}
+```
+
+</details>
+
+<details>
+<summary>Linux · Bash</summary>
+
+```bash
+(
+  set -eu
+  repo=$(pwd -P)
+  config=${CODEX_HOME:-"$HOME/.codex"}
+  for dst in "$HOME/.agents/skills" "$config/agents"; do
+    if [[ -L "$dst" && $(readlink "$dst") == "$repo/${dst##*/}" ]]; then
+      unlink -- "$dst"
+    fi
+  done
+)
+```
+
+</details>
 
 ## 工作流
 
