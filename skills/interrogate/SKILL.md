@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Interrogate
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
+
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
 ## Frame

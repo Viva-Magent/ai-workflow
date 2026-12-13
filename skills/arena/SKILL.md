@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Arena
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
+
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
 ## Phase A: Frame

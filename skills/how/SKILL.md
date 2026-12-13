@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # How
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
+
 Explore the codebase to answer "how does X work?" questions.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.

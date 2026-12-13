@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # No prose
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Include project `.agents/skills` and `.codex` configuration only within the requested scope.
+
 Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
 
 Scope defaults to the repository root, or to the directories and files the caller names.

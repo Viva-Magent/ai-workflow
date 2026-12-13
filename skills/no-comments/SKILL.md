@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # No comments
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. For a read-only request, report findings yourself without running a comment editor.
+
 Spawn Comment Sicko. Act on accepted findings.
 
 Defer to Comment Sicko's fresh perspective.

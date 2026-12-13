@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Show me your work
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
+
 Keep one canonical log.
 
 ## The format

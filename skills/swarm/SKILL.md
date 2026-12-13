@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Swarm
 
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Its platform rules override the Cursor instructions below.
+
 ## Start
 
 Open a todolist with one entry per phase before launching anything.

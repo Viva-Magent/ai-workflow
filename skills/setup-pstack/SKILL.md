@@ -1,9 +1,11 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Check inherited model settings in Codex or configure per-role defaults in Cursor. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # Setup pstack
+
+**Codex only.** Read the [Codex adapter](../../docs/harness/codex.md) from this file’s real path first. Follow the setup check there and return. Do not run the Cursor configuration steps below.
 
 Write `~/.cursor/rules/pstack-models.mdc`, an always-applied rule that sets pstack's model per role.
 

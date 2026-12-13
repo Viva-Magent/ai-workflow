@@ -7,7 +7,18 @@
 - 在 Codex 中输入 `$poteto-mode`，或用 `$architect` 单独调用技能。技能内部的 `/architect` 表示读取同一套技能中的 `skills/architect/SKILL.md` 并执行。
 - 从 `skills/poteto-mode/playbooks/` 选择工作流。各项任务仍在用户的项目目录中执行。工作流仓库只提供指令和脚本。
 - 按 [README](../../README.md) 关联目录后，Windows PowerShell 7 用 `(Get-Item "$HOME\.agents\skills").Target` 查看真实技能目录，Linux 用 `realpath ~/.agents/skills`。它的父目录是工作流仓库根目录。
-- `$poteto-mode` 会要求先读本指南。单独调用其他技能时，可在提示词里指定这份文件的绝对路径。
+- `$poteto-mode` 和依赖平台工具的独立技能都会引用本指南。每次会话读一次即可。解析相对路径前先取得 `SKILL.md` 的物理路径。
+
+## 独立调用技能
+
+| 任务 | Codex 中的操作 |
+| --- | --- |
+| `$setup-pstack` | 默认只检查技能、角色和模型继承情况。按需检查相关配置项，隐藏凭据。只有用户明确要求持久化设置时才改 Codex 配置。 |
+| `$poteto-help` | 给出 `$技能名` 示例。安装看 [README](../../README.md)，无需 Cursor 的规则、菜单或常驻模式。 |
+| `$create-verification-skill`、`$maintain-verification-skill`、`$automate-me`、`$reflect` | 将项目路径 `.cursor/skills/` 映射到 `.agents/skills/`。优先维护已有项目技能。个人技能位于 `~/.agents/skills/`，修改前核对链接实际指向的仓库和授权范围。 |
+| `$recall`、`$automate-me`、`$show-me-your-work` 和会话交接 | 使用当前对话、用户指定的历史记录和本项目 Git 记录。不要猜测会话存储路径或跨项目扫描。缺少记录时说明影响。 |
+| `$arena`、`$swarm`、`$interrogate` | 遵循下文的角色与模型设置。无法独立并行时注明限制。如果用户要求独立或跨模型复核，保留该项为未验证。 |
+| 创建技能 | 优先用已安装的 `$skill-creator`。没有该技能时按 [Codex 技能文档](https://learn.chatgpt.com/docs/build-skills) 编写并验证。 |
 
 ## 工具对照
 
@@ -41,6 +52,24 @@
 - 缺少 `/deslop` 时，检查本次差异，运行项目已有的格式检查和静态分析。说明实际运行了哪些检查。
 - 缺少 `control-ui` 或 `control-cli` 时，使用可用的界面自动化工具或真实终端复现用户操作。只完成编译时，界面行为仍未验证。
 - 处理 PR 时优先使用已连接的 GitHub 工具。无法运行 Bugbot 或 Cursor Automations 时，说明缺少的能力和受影响的结果。不要把未执行的检查报告为通过。
+
+## 执行边界
+
+- 只读请求不调用会写文件的角色，包括 `comment-sicko`。直接报告观察结果。工作流中的提交、推送、创建 PR 和发送消息都服从当前授权范围。
+- Windows 用系统临时目录替代 `/tmp`。先确认 Bash、Bun 等脚本依赖可用。缺少依赖时使用等效的本机检查，列出未运行的项目。
+- 在 Codex 中清理工作树时先检查 `git worktree list --porcelain` 和各目录的 Git 状态。上游审计脚本只查 Cursor 会话，不能证明工作树闲置。用途不明或有未保存工作时保留目录。
+- `$make-bot-ui` 使用外部 webhook。未提供服务端点时只准备本地界面。不得虚构地址、索取聊天中的密钥或声称已触发远端任务。
+
+## 检查仓库和安装
+
+在仓库根目录使用 Python 3.11 或更高版本，环境中需安装 PyYAML。Windows 可将 `python` 替换为 `py -3.11`，Linux 可用 `python3`。
+
+```sh
+python scripts/check-workflow.py
+python scripts/check-workflow.py --installed
+```
+
+第一条检查技能名称和说明、适配入口、工作流中的固定模型、文档链接和角色文件。第二条还会检查本机两个目录联接的实际目标。脚本容许上游的扩展字段。它不验证客户端是否已加载技能，也不启动子 Agent。
 
 ## 只读试用
 
