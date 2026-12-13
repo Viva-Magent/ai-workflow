@@ -1,6 +1,6 @@
 ### Opening a PR
 
-Invoked at the end of every other playbook.
+Use this step when the requested delivery includes a pull request. Otherwise finish with local verification and report the result. Commit or push only within the user's instructions.
 
 Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run `/deslop` from `cursor-team-kit` over the diff before commit.
 

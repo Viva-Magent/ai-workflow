@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 MODE = SKILLS / "poteto-mode"
 ADAPTER = ROOT / "docs/harness/codex.md"
+CHECKLIST = ADAPTER.with_name("playbook-checks.md")
+SKILL_FIELDS = {"name", "description", "license", "allowed-tools", "metadata"}
 HOST_CALLS = re.compile(
     r"\.cursor/|pstack-models\.mdc|subagent_type|generalPurpose|AskQuestion|"
     r"agent-transcripts/|/create-skill\b|cursor-team-kit|api2\.cursor\.sh"
@@ -26,6 +28,13 @@ def check(root_links=False):
     index = (ROOT / "README.md").read_text("utf-8")
     if not skills or not flows:
         errors.append("Missing skills or playbooks")
+    listed = set(re.findall(r"\]\(\./(skills/poteto-mode/playbooks/[^/()]+\.md)\)", index))
+    for missing in listed - {p.relative_to(ROOT).as_posix() for p in flows}:
+        errors.append(f"{missing}: listed in README but missing on disk")
+    checklist = CHECKLIST.read_text("utf-8")
+    cases = re.findall(r"^\| ([a-z][a-z-]*) \|", checklist, re.M)
+    if sorted(cases) != sorted(p.stem for p in flows):
+        errors.append("List each playbook exactly once in docs/harness/playbook-checks.md")
     for path in skills + flows:
         rel = path.relative_to(ROOT).as_posix()
         if f"(./{rel})" not in index:
@@ -39,7 +48,21 @@ def check(root_links=False):
         if len(parts) != 3 or parts[0]:
             errors.append(f"{rel}: missing frontmatter")
             continue
-        fields = yaml.safe_load(parts[1])
+        config = path.parent / "agents/openai.yaml"
+        try:
+            fields = yaml.safe_load(parts[1])
+            implicit = path.parent.name == "setup-pstack"
+            if not implicit or config.exists():
+                policy = yaml.safe_load(config.read_text("utf-8"))
+                if not isinstance(policy, dict) or not isinstance(policy.get("policy"), dict):
+                    errors.append(f"{rel}: missing Codex invocation policy")
+                elif policy["policy"].get("allow_implicit_invocation") is not implicit:
+                    errors.append(f"{rel}: wrong Codex invocation policy")
+        except (OSError, yaml.YAMLError) as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
+        if isinstance(fields, dict) and (extra := set(fields) - SKILL_FIELDS):
+            errors.append(f"{rel}: unknown YAML fields {extra}")
         if not isinstance(fields, dict) or fields.get("name") != path.parent.name:
             errors.append(f"{rel}: name does not match directory")
         elif not isinstance(fields.get("description"), str) or not fields["description"].strip():
@@ -58,7 +81,7 @@ def check(root_links=False):
         ):
             errors.append(f"{name}: invalid Codex role")
 
-    for path in [ROOT / "README.md", ADAPTER, MODE / "worker.md", *skills, *flows]:
+    for path in [ROOT / "README.md", ADAPTER, CHECKLIST, MODE / "worker.md", *skills, *flows]:
         body = re.sub(r"^```.*?^```", "", path.read_text("utf-8"), flags=re.M | re.S)
         for ref in re.findall(r"\]\((\.{1,2}/[^ )#]+)", body):
             if not (path.parent / ref).exists():

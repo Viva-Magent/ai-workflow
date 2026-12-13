@@ -1,7 +1,6 @@
 ---
 name: automate-me
 description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Drafts or revises a personal -mode skill via create-skill + unslop, optionally pulling fresh evidence from recent transcripts."
-disable-model-invocation: true
 ---
 
 # Automate me
@@ -72,7 +71,7 @@ Use Cursor's built-in `create-skill` skill to author the skill. Placement:
 - Handle: the user's first name or chosen identifier.
 - Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
 - Frontmatter formatting: follow `create-skill`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
+- Default to manual invocation. In Codex, set `policy.allow_implicit_invocation` to `false` in `agents/openai.yaml`. In Cursor, set `disable-model-invocation: true` in frontmatter. Allow automatic use only when requested.
 
 ### 5. Iterate on prose
 

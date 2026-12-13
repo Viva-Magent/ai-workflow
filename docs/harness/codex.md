@@ -9,6 +9,12 @@
 - 按 [README](../../README.md) 关联目录后，Windows PowerShell 7 用 `(Get-Item "$HOME\.agents\skills").Target` 查看真实技能目录，Linux 用 `realpath ~/.agents/skills`。它的父目录是工作流仓库根目录。
 - `$poteto-mode` 和依赖平台工具的独立技能都会引用本指南。每次会话读一次即可。解析相对路径前先取得 `SKILL.md` 的物理路径。
 
+60 个技能中，只有 `setup-pstack` 允许自动匹配。其余 59 个通过各自的 `agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`。在技能选择器里用 `$技能名` 调用。主调度按路径读取所需技能。创建新模式时也使用此配置，避免在 `SKILL.md` 顶层写入 `disable-model-invocation`。
+
+## 日常开发
+
+默认在当前项目完成修改和验证，汇报改动、检查结果和未验证项。走到 `Opening a PR` 时，若任务无需 PR，就在这里结束。按用户要求分别执行提交、推送或发起 PR。只有任务明确涉及 PR 时，才进入审查、等待检查和合并流程。创建 PR 本身不授权合并。
+
 ## 独立调用技能
 
 | 任务 | Codex 中的操作 |
@@ -69,7 +75,18 @@ python scripts/check-workflow.py
 python scripts/check-workflow.py --installed
 ```
 
-第一条检查技能名称和说明、适配入口、工作流中的固定模型、文档链接和角色文件。第二条还会检查本机两个目录联接的实际目标。脚本容许上游的扩展字段。它不验证客户端是否已加载技能，也不启动子 Agent。
+第一条检查技能名称和说明、适配入口、工作流中的固定模型、文档链接和角色文件。第二条还会检查本机两个目录联接的实际目标。脚本会拒绝不支持的技能头部字段，并检查调用策略。它不验证客户端是否已加载技能，也不启动子 Agent。
+
+## 工作流回归检查
+
+按[验证清单](./playbook-checks.md)在临时项目里走完任务。下面的命令在本地使用模拟的 GitHub 响应，无需创建 PR。
+
+~~~sh
+cd skills/poteto-mode/scripts
+bun install --frozen-lockfile --ignore-scripts
+bun run typecheck
+bun test watch-pr
+~~~
 
 ## 只读试用
 

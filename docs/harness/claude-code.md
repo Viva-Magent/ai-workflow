@@ -1,5 +1,7 @@
 # pstack in Claude Code
 
+For the original invocation rules, run `python scripts/export-pstack.py ../pstack-local` from the Git checkout with Python 3.11+ and PyYAML. Use the new folder as `<pstack>`. The export restores manual invocation, TypeScript paths and Cursor display fields. Choose a fresh destination on each run.
+
 pstack skills use Cursor names. In Claude Code, read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
 ## Tools
