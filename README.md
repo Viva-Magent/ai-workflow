@@ -4,6 +4,7 @@
 
 ## 从哪里开始
 
+- [Codex 适配指南](./docs/harness/codex.md) 说明工具调用、子 Agent、模型继承和只读试用方法。
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
 - [60 个技能](./skills/) 包括 36 个任务技能和 24 条工程原则。

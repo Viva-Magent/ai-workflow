@@ -8,6 +8,8 @@ color: yellow
 
 # Poteto mode
 
+**Codex only.** Before choosing a playbook or delegating work, read the [Codex adapter](../../docs/harness/codex.md) once per session. Resolve the real path of this skill file before following that relative link, including through a Windows junction or Linux symlink. Apply the adapter to this skill, its playbooks, and routed skills. Its tool, role, and model mappings take precedence over Cursor defaults below. If the file is missing, report that limitation and use only capabilities available in this session.
+
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
 
 ## Non-negotiables

@@ -1,5 +1,7 @@
 # Set up pstack
 
+For Codex, follow the [Codex adapter](../harness/codex.md) and skip the Cursor setup below.
+
 This guide describes the upstream pstack environment. For this source collection, start with the [repository guide](../../README.md) and inspect the [main workflow](../../skills/poteto-mode/SKILL.md). The commands below assume a compatible host with pstack already installed. See the [Claude Code adapter](../harness/claude-code.md) for that environment.
 
 ## Pick your models
