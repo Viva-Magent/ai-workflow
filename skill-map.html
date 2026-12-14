@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技能调用图谱 · AI Workflow</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1e2235;--muted:#656e84;--line:#e4e6ef;--accent:#6045df;--mono:Consolas,"SFMono-Regular",monospace}
+body{margin:0;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+button,input{font:inherit;color:inherit}
+a,button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;text-decoration:none;color:inherit}
+button:hover,a:hover{color:var(--accent)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #a9a4ff;outline-offset:2px}
+svg{width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+h1,h2,h3,p{margin:0}
+header,.bar,.row,nav,.search,.tools,.segment,.legend,.ctrl,.tabs,.crumb{display:flex;align-items:center}
+header{height:68px;border-bottom:1px solid var(--line);padding:0 28px;gap:clamp(24px,5vw,92px);position:relative;z-index:4;background:white}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:720;gap:10px}
+.brand svg{width:34px;height:36px}
+nav{gap:30px;height:100%}
+nav button{font-weight:550;height:100%;position:relative;color:var(--muted);font-size:15px}
+nav [aria-current=true]{color:var(--accent)}
+nav [aria-current=true]:after{content:'';position:absolute;inset:auto 0 -1px;background:var(--accent);height:3px;border-radius:5px}
+.tools{margin-left:auto;gap:22px}
+.search{gap:9px;background:#f7f8fb;border:1px solid var(--line);color:#808799;border-radius:10px;height:38px;padding:0 10px;width:clamp(210px,21vw,340px);justify-content:flex-start;font-size:13px}
+kbd{margin-left:auto;border:1px solid #dddfea;border-radius:5px;padding:0 6px;background:white;font:13px/20px var(--mono)}
+#help{color:#525a70;font-size:13px}
+#help:hover{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(338px,26vw,410px);height:calc(100dvh - 68px);min-height:530px}
+#workspace{position:relative;overflow:hidden;background-color:#f8f9fd;background-image:radial-gradient(#dce0ed .95px,transparent 1px);background-size:20px 20px}
+#stage{position:absolute;inset:0;cursor:grab;touch-action:none;overflow:hidden}
+#stage.drag{cursor:grabbing}
+#world{position:absolute;transform-origin:0 0;width:940px;height:570px}
+#world>svg{width:100%;height:100%;overflow:visible;position:absolute;pointer-events:none}
+#world:before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:315px;height:315px;border-radius:50%;background:radial-gradient(circle,#e1dbff99 10%,#edeaff33 68%,transparent 70%);border:1px solid #8062f518;box-shadow:0 0 0 44px #9174f505}
+#world:after{content:"";position:absolute;left:50%;top:50%;width:242px;height:242px;transform:translate(-50%,-50%);border:1px dashed #8366ff35;border-radius:50%;pointer-events:none}
+.node{position:absolute;transform:translate(-50%,-50%);width:223px;height:78px;background:white;box-shadow:0 3px 7px #29275609,0 1px 2px #29275607;border-radius:15px;border:1px solid #dde1ec;padding:11px 14px;justify-content:flex-start;text-align:left;gap:12px;transition:box-shadow .18s,border-color .18s;z-index:1}
+.node:hover,.node.hot{box-shadow:0 4px 20px color-mix(in srgb,var(--tone) 17%,transparent);border-color:var(--tone);color:var(--tone)}
+.node:before{content:"";width:7px;height:7px;background:var(--tone);border:2px solid white;border-radius:50%;position:absolute;left:-6px}
+.node.left:before{left:auto;right:-6px}
+.icon{display:inline-grid;place-items:center;border-radius:11px;width:41px;height:41px;background:var(--soft);color:var(--tone);flex:none}
+.icon svg{width:22px;height:22px}
+.name{font-size:16px;font-weight:650;display:block;line-height:1.35}
+.key{font:13px/1.25 var(--mono);color:var(--muted);display:block;margin-top:5px;overflow-wrap:anywhere}
+.node.long .key{font-size:11px;line-height:1.16}
+.node:not(.center) .key{word-break:normal;text-wrap:balance}
+.node[data-id="benchmark-checklist"] .key{font-size:12px}
+.node.long .name{font-size:14px}
+.node.center{background:linear-gradient(118deg,#7656f8,#5337db);border:1px solid #7455f6;box-shadow:0 0 0 6px #7957f521,0 9px 25px #5433d338;color:white;width:216px;min-height:90px;height:auto;justify-content:center;cursor:default;padding:16px;gap:11px}
+.center:before{display:none}
+.center .icon{background:#ffffff24;color:white;width:44px;height:44px}
+.center .name{font-size:18px}
+.center .key{color:#efeaff;font-size:14px}
+.center.long .key{font-size:12px}
+.node.center{padding-block:11px}
+.center.long .name{font-size:15px}
+#top,#bottom{position:absolute;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:10px;z-index:2}
+#top{top:22px}
+#bottom{bottom:22px}
+#top>*,#bottom>*{pointer-events:auto}
+.ctrl,.segment,.legend,.crumb{border-radius:11px;background:#fff;box-shadow:0 2px 6px #29275608;border:1px solid var(--line);font-size:13px}
+.ctrl button{width:37px;height:37px}
+.ctrl button:hover{background:#f6f5ff;border-radius:9px}
+.ctrl svg{width:17px}
+.ctrl .divider{height:18px;border-left:1px solid var(--line)}
+.ctrl .ratio{min-width:50px;font:13px var(--mono)}
+.segment{padding:4px;gap:3px;color:#61697e;font-weight:550}
+.segment button,.crumb{border-radius:7px;padding:6px 14px}
+.segment small,.count{font:12px var(--mono);opacity:.85}
+.segment [aria-pressed=true]{background:#eeeafd;color:#5939d4}
+.crumb{gap:8px;max-width:68%;overflow-wrap:anywhere}
+.legend{padding:9px 14px;gap:17px;color:#5b6478;font-size:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:22px;border-top:2px solid #9181e4;position:relative}
+.legend i:after{content:"";position:absolute;border:4px solid transparent;border-left:5px solid #9181e4;right:-6px;top:-5px}
+.legend span+span i{border-top-style:dashed}
+#pager{display:flex;align-items:center;position:absolute;left:50%;bottom:21px;transform:translateX(-50%);z-index:2}
+#pager:empty{display:none}
+#tip{position:absolute;background:#24243c;color:white;max-width:270px;padding:8px 13px;font-size:13px;border-radius:8px;pointer-events:none;z-index:3}
+aside{background:white;border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.detail{padding:0 24px 32px}
+.bar{height:62px;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 24px;font-weight:600;font-size:15px}
+.bar .row{gap:8px}
+.bar a{font-weight:400;color:var(--muted);font-size:12px}
+.bar a:hover{color:var(--accent)}
+.bar a svg,.tiny svg{width:15px;height:15px}
+.heading{gap:13px;margin:23px 0 12px}
+.heading .icon{width:48px;height:48px;border-radius:14px}
+.heading .icon svg{width:26px;height:26px}
+h1{font:700 21px/1.22 var(--mono);letter-spacing:-.6px;overflow-wrap:anywhere}
+h1.wide{font-size:16px}
+.tag{font-size:12px;display:inline-block;color:var(--tone);font-weight:600;margin-top:3px}
+p{line-height:1.8;color:#525b70}
+.sample{margin:20px 0 23px;padding:13px 15px 15px;border:1px solid #e5e0fd;background:#f7f6ff;border-radius:12px}
+.sample .row{justify-content:space-between;color:#6348d8;font-size:13px;font-weight:600;margin-bottom:8px}
+.tiny{font-size:12px;font-weight:500;gap:4px}
+.sample p{font-size:13px;color:#464761;overflow-wrap:anywhere}
+.sample code{font:600 13px var(--mono);color:#6142dc}
+h2{font-size:15px}
+.tabs{gap:18px;border-bottom:1px solid var(--line);margin:11px 0 5px}
+.tabs button{font-size:13px;color:var(--muted);padding:4px 0 9px;position:relative}
+.tabs [aria-pressed=true]{color:var(--accent);box-shadow:0 2px var(--accent);font-weight:600}
+.item{width:100%;text-align:left;justify-content:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #eef0f5}
+.item:hover{background:#f8f9ff}
+.item .icon{width:34px;height:34px;border-radius:9px}
+.item svg{width:18px;height:18px}
+.item b{font:600 14px/1.4 var(--mono);overflow-wrap:anywhere;display:block}
+.item small{display:block;color:var(--muted);margin-top:2px;line-height:1.55;font-size:12px}
+.item>svg{margin-left:auto;color:#9197ad;width:16px}
+.rel{display:flex;align-items:center;border-bottom:1px solid #eef0f5;gap:6px}
+.rel .item{border:0}
+.rel a{font:12px var(--mono);color:var(--muted);white-space:nowrap;padding:5px;border-radius:6px}
+.rel a:hover{background:#f1eeff;color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin-top:15px}
+#directory{height:calc(100dvh - 68px);overflow:auto;background:#f8f9fd;padding:34px clamp(20px,5vw,90px)}
+#directory h1{font:650 26px "Microsoft YaHei",sans-serif}
+#filters{margin:20px 0;width:fit-content;flex-wrap:wrap}
+#cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(305px,100%),1fr))}
+.card{padding:19px;display:block;text-align:left;border-radius:13px;background:white;border:1px solid var(--line)}
+.card:hover{border-color:var(--tone);box-shadow:0 3px 10px #24233c0c}
+.card .row{gap:12px}
+.card p{margin-top:12px;font-size:13px}
+dialog{padding:0;border:0;border-radius:17px;width:min(565px,92vw);color:inherit;box-shadow:0 20px 85px #1e254628;max-height:80dvh}
+dialog::backdrop{background:#17172b55;backdrop-filter:blur(3px)}
+dialog .bar{position:sticky;top:0;background:white;gap:10px;z-index:1}
+input{border:none;outline:none!important;flex:1;min-width:0}
+#results{padding:5px 22px 17px;max-height:60dvh;overflow:auto}
+#guide{padding:8px 24px 24px}
+#guide h3{margin:15px 0 6px;font-size:15px}
+#guide button{color:var(--accent);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:1080px){
+header{padding:0 18px;gap:30px}nav{gap:18px}.tools{gap:14px}
+#top,#bottom{left:12px;right:12px}.segment button{padding:6px 9px}
+main{grid-template-columns:minmax(0,1fr) 310px}.detail,.bar{padding-inline:18px}
+.legend{gap:10px;padding:9px}.legend i{width:15px}
+}
+@media(max-width:900px){
+main{height:auto;display:block}#workspace{height:clamp(510px,67vh,780px)}
+aside{border-top:1px solid var(--line);border-left:0}
+header{height:58px;gap:20px}.brand{font-size:18px}.brand svg{width:29px}
+#directory{height:calc(100dvh - 58px)}
+.search{background:none;padding:0;width:auto;border:none}.search span,kbd,#help span{display:none}
+nav button{font-size:14px}
+}
+@media(max-width:600px){
+header{gap:12px;padding:0 13px;justify-content:space-between}
+nav{gap:14px}nav svg{display:none}.brand{gap:5px;font-size:16px}.brand svg{width:24px}
+.tools{margin-left:0}.tools svg{width:18px}
+#workspace{height:570px}
+#top{top:12px;gap:4px}#bottom{bottom:12px}
+.segment{font-size:12px;gap:1px;padding:3px}.segment button{padding:6px 7px;gap:4px}
+.segment small{font-size:11px}
+.ctrl button{width:30px;height:32px}.legend{font-size:11px;gap:9px;padding:7px}
+#pager{bottom:51px}
+#world{margin-top:-17px}
+#world:before{width:205px;height:205px}#world:after{width:175px;height:175px}
+.node{width:174px;height:58px;gap:8px;padding:7px 9px;border-radius:11px}
+.node .icon{width:31px;height:31px;border-radius:8px}
+.node .icon svg{width:18px;height:18px}
+.node .name{font-size:14px}.node .key{font-size:11px;margin-top:3px}
+.node.long .name{font-size:12px}.node.long .key{font-size:10px;line-height:1.1}
+.node.long:not(.center) .icon{display:none}
+.node[data-id="benchmark-checklist"] .key{font-size:11px}
+.node.long:not(.center) .key{font-size:10px}
+.node.center{width:187px;min-height:66px;padding:10px}
+.node.center .key{font-size:12px}
+.node.center.long .key{font-size:10px}
+.node.center{padding-block:6px}
+.node.center.long .icon{display:none}
+.node:before{display:none}
+.crumb{font-size:12px;padding:6px 9px}
+}
+@media(max-width:390px){.segment small,.brand span{display:none}.legend{font-size:10px}.legend i{width:10px}}
+</style>
+<body>
+<header>
+  <button class="brand" data-home aria-label="回到总调度">
+    <svg viewBox="0 0 36 36" style="stroke:none" aria-hidden="true"><path fill="#4b32ba" d="M1 24l17-9 17 9-17 10z"/><path fill="#917cfa" stroke="white" d="M1 17l17-9 17 9-17 10z"/><path fill="#6846f5" stroke="white" d="M1 10l17-9 17 9-17 10z"/><path fill="#e4deff" d="M12 10l6-3 6 3-6 3z"/></svg>
+    <span>AI Workflow</span>
+  </button>
+  <nav><button id="mapTab" data-icon="network">调用图谱</button><button id="listTab" data-icon="grid">技能目录</button></nav>
+  <div class="tools"><button class="search" data-icon="search" aria-label="搜索技能和工作流"><span>搜索技能、工作流…</span><kbd>/</kbd></button>
+  <button id="help" data-icon="help" aria-label="阅读指南"><span>阅读指南</span></button></div>
+</header>
+<main>
+  <section id="workspace" aria-label="技能调用图谱">
+    <div id="stage"><div id="world"></div></div>
+    <div id="top"><div id="slices"></div><div class="ctrl"><button id="back" data-icon="back" aria-label="返回上个节点" title="返回上个节点"></button><div class="divider"></div><button data-home data-icon="home" title="回到总调度" aria-label="回到总调度"></button></div></div>
+    <div id="bottom">
+      <div class="ctrl"><button id="minus" data-icon="minus" aria-label="缩小"></button><button class="ratio" title="重置缩放"></button><button id="plus" data-icon="plus" aria-label="放大"></button><div class="divider"></div><button id="fit" data-icon="focus" aria-label="适应画布" title="适应画布"></button></div>
+      <div class="legend"><span><i></i>直接调用</span><span><i></i>按条件调用</span></div>
+    </div>
+    <div id="pager" class="ctrl"></div>
+    <div id="tip" hidden></div>
+  </section>
+  <aside aria-label="当前节点详情"></aside>
+</main>
+<section id="directory" hidden><h1>技能目录</h1><div id="filters" class="segment"></div><div id="cards"></div></section>
+<dialog id="lookup" aria-label="搜索">
+  <div class="bar"><span data-icon="search" class="row"></span><input aria-label="搜索关键词" type="search" placeholder="输入中文用途或英文名称…" autocomplete="off"><button data-close data-icon="close" aria-label="关闭"></button></div>
+  <div id="results"></div>
+</dialog>
+<dialog id="manual">
+  <div class="bar">如何阅读图谱<button data-close data-icon="close" aria-label="关闭"></button></div>
+  <div id="guide">
+    <h3>先选一个想了解的技能</h3><p>点击节点查看用途和示例。试试 <button data-id="teach">$teach</button>，看看它怎样组合源码分析和历史调查。点击左上角品牌回到总调度，按 / 搜索。</p>
+    <h3>沿箭头看调用方向</h3><p>箭头从发起方指向目标。实线表示直接调用，虚线表示满足条件后调用、转入工作流、复用步骤或应用原则。悬停可查看条件，详情列出全部相邻关系。拖动空白处可移动画布。</p>
+    <h3>区分技能、工作流和原则</h3><p>任务技能执行具体操作。<button data-id="poteto-mode">总调度</button> 按任务选择工作流，例如 <button data-id="bug-fix">修复缺陷</button>。工程原则指导决策，例如 <button data-id="principle-prove-it-works">验证实际结果</button>。总调度的首条规则要求先复述目标和最小改动，再继续执行。</p>
+    <h3>查看依据</h3><p>本页根据本地仓库 f71229f 的 SKILL.md 与工作流文件人工整理。仅展示明确的仓库内关系，不推断实际运行次数，也不把普通示例当作调用。行号链接指向发起方文件，浏览器可能只打开文件开头。移动 HTML 后需保留仓库相对路径才能打开源文件。</p>
+  </div>
+</dialog>
+<script type="application/json" id="data">
+{"nodes":[
+["poteto-mode","总调度","调度","network","根据任务目标选择工作流，按需调用技能，并在交付前验证结果。","只读分析当前项目，列出入口文件、核心模块和验证命令。"],
+["poteto-help","技能指南","调度","book","根据你的目标推荐技能和提示词，等你发出提示词后才开始执行。","我想审查当前分支，应该选哪个技能？"],
+["teach","源码教学","学习","book","结合代码运行过程和历史决策，逐步解释一个模块或一次修改。","用中文讲解记账数据如何保存，以及为什么这样设计。"],
+["how","追踪实现","学习","search","沿调用链追踪当前行为，指出关键类型、入口和容易忽略的分支。","登录凭据过期后，请求会走哪些分支？"],
+["why","追溯决策","学习","history","查找提交和评审记录，还原设计动机，区分作者说明和推测。","重试次数为何设为三次？列出历史依据。"],
+["recall","恢复上下文","学习","history","结合近期对话和共享记录，梳理某项工作的进度、结论和待办。","帮我回顾上周导出功能的进展。"],
+["ketchup","对话回顾","学习","book","概括你上次发言后的进展，列出仍需你决定的事项。","总结我离开后这次对话中发生了什么。"],
+["ketchup-video","视频回顾","学习","play","把对话进展整理成带字幕的短视频，另列待决问题。","用带字幕的短视频回顾本轮进展。"],
+["bro","通俗解释","学习","chat","用日常用语重述上一条回答，去掉难懂的术语。","用大白话重述上一条回答。"],
+["in-your-own-words","复述目标","规划","chat","在动手前复述你想解决的问题和预期结果，帮助发现理解偏差。","先复述你对这个需求的理解，别修改代码。"],
+["sharpen","改进提示词","规划","pen","补充判断标准、验证方式和必要背景，交付可直接使用的新提示词。","帮我改写这条需求「优化列表性能」。"],
+["reframe","澄清问题","规划","focus","从现有文件和描述中提炼问题，提供区分不同原因的线索和术语。","设置页有时自动保存，有时需要提交，怎么描述这个问题？"],
+["architect","架构设计","规划","box","先画出两种接口和模块结构，再根据调用方式与状态归属选择方案。","为账单导出设计两种接口，比较调用方写法。"],
+["figure-it-out","制定工作流","规划","route","为跨模块或现有流程无法覆盖的任务制定阶段计划，定义验收条件并记录决策。","规划一次跨模块迁移，先列出各阶段的完成条件。"],
+["swarm","并行分工","协作","users","拆分独立任务，分配给多个执行者并汇总结果与证据。","并行只读检查登录、缓存和同步模块，汇总风险。"],
+["arena","多方案对比","协作","split","让多个执行者独立解决同一问题，比较结果并选取各自的长处。","独立设计两种分页方案，比较边界情况和成本。"],
+["interrogate","交叉审查","验证","shield","让独立审查者尝试找出修改中的问题，保留能实际复现的发现。","审查当前修改，只报告可以复现的问题。"],
+["blast-radius","影响分析","验证","focus","追踪一次改动可能影响的调用方，用实际运行验证关键假设。","检查修改用户 ID 类型会影响哪些调用方。"],
+["benchmark-checklist","基准测试审查","验证","chart","检查测量瓶颈、误差和重复运行结果，判断性能结论是否可信。","检查这份性能报告是否足以证明启动变快。"],
+["tdd","测试驱动开发","验证","check","先写一个能复现问题的失败测试，再修复代码并重新运行测试。","为重复保存账单的问题先写失败测试，再修复。"],
+["create-verification-skill","创建验证技能","验证","check","给项目建立可重复运行的操作步骤，记录功能入口和可观察结果。","为本项目的登录和退出功能建立验证技能。"],
+["maintain-verification-skill","维护验证技能","验证","check","对照源码与实际运行结果，修正项目验证步骤中已经过时的内容。","核对登录流程改版后的验证步骤。"],
+["create-formal-verification-skill","创建形式验证","验证","shield","为并发、重试或状态机选择一个关键性质，建立模型并生成可复查的技能。","验证重试时同一订单最多入账一次。"],
+["maintain-formal-verification-skill","维护形式验证","验证","shield","更新验证模型和运行脚本，区分模型过时与真实缺陷。","重跑订单模型，解释失败源于模型还是实现。"],
+["statechart","状态图解","验证","network","核对 TLA+ 模型或 Lean 4 证明，用状态图标出违规路径和未证明的条件。","用状态图展示现有模型中最短的失败路径。"],
+["unslop","文字润色","写作","pen","删掉套话、模糊表述和重复内容，让结论和证据更直接。","精简这段发布说明，保留事实和限制。"],
+["technical-writing","技术写作","写作","file","按读者的任务组织教程、操作步骤、参考资料或原理说明。","把项目安装步骤改写成新手指南。"],
+["no-comments","注释清理","写作","code","检查指定范围内的注释，清理多余内容并指出哪些约束可以写进代码。","只清理这次修改里重复解释代码的注释。"],
+["no-prose","精简指令","写作","file","检查给 AI 阅读的文档，找出能用脚本、类型和自动检查替代的规则。","分析项目指令中哪些规则可以自动检查。"],
+["show-me-your-work","决策记录","写作","history","用 TSV 表格记录重要决定、依据和结果，便于后续复核。","把本次迁移的关键选择和验证结果记录下来。"],
+["setup-pstack","安装检查","工具","tool","只读核对技能目录、角色文件和模型继承设置，说明哪些配置已生效。","检查本机工作流安装情况，不修改配置。"],
+["automate-me","定制个人技能","工具","tool","根据已有工作习惯提炼个人流程，起草可重复调用的技能。","从我的开发记录里总结一套代码审查技能。"],
+["reflect","复盘任务","工具","history","复盘已完成的复杂任务，把值得复用的步骤整理成技能修改建议。","复盘这次迁移，提取下次可以复用的步骤。"],
+["correct","纠正重复错误","工具","tool","从多次纠正中识别反复出现的问题，为每类问题选择可执行的约束。","分析我反复指出的测试遗漏，提出预防办法。"],
+["typescript-best-practices","TypeScript 实践","工具","code","用 TypeScript 类型约束表达业务规则，检查类型收窄与边界解析。","检查这组类型能否避免非法状态。"],
+["make-bot-ui","构建控制面板","工具","box","通过本地服务连接配置好的 Webhook，创建带操作按钮的页面。","用测试用的 Webhook 制作本地任务面板。"],
+["investigation","只读调查","工作流","route","追踪实现，引用文件说明行为，区分证据和推测。","只读追踪登录流程，列出相关测试。"],
+["bug-fix","修复缺陷","工作流","route","先复现故障，再定位根因，在相同环境验证修复。","修复重复记账，先复现，再验证同一订单只写入一次。"],
+["feature","开发功能","工作流","route","确定数据结构和接口，完成新行为并在目标环境验证。","新增按月统计功能，验证跨月账单的归属。"],
+["refactoring","代码重构","工作流","route","先固定现有行为，再调整内部结构并验证结果保持一致。","请先说明「代码重构」工作流的适用条件和步骤，暂不执行。"],
+["perf-issue","性能优化","工作流","route","记录基线，定位瓶颈，比较修改前后的实际表现。","请先说明「性能优化」工作流的适用条件和步骤，暂不执行。"],
+["hillclimb","持续优化","工作流","route","围绕一个可量化指标，每轮只验证一个假设，保留有效改变。","请先说明「持续优化」工作流的适用条件和步骤，暂不执行。"],
+["runtime-forensics","运行时诊断","工作流","route","给运行中的程序添加观测点，定位泄漏、空转或卡顿的原因。","请先说明「运行时诊断」工作流的适用条件和步骤，暂不执行。"],
+["trace-forensics","分析性能记录","工作流","route","解析已有追踪文件，用事件与调用栈解释异常。","请先说明「分析性能记录」工作流的适用条件和步骤，暂不执行。"],
+["prototype","制作原型","工作流","route","通过可操作的临时版本比较方案，给出选择依据。","请先说明「制作原型」工作流的适用条件和步骤，暂不执行。"],
+["visual-parity","界面对齐","工作流","route","对照参考界面逐组件检查视觉差异。","请先说明「界面对齐」工作流的适用条件和步骤，暂不执行。"],
+["authoring-a-skill","编写技能","工作流","route","编写或修改 SKILL.md，检查技能触发和实际行为。","请先说明「编写技能」工作流的适用条件和步骤，暂不执行。"],
+["eval","盲测评估","工作流","route","对相同任务隐藏方案身份，比较技能或提示词改动的效果。","请先说明「盲测评估」工作流的适用条件和步骤，暂不执行。"],
+["babysit","跟进合并请求","工作流","route","跟进持续集成、冲突和评审意见，直到满足合并条件。","请先说明「跟进合并请求」工作流的适用条件和步骤，暂不执行。"],
+["shipping","验证与合并","工作流","route","再次核对修改和验证记录，在得到授权后按依赖顺序合并。","请先说明「验证与合并」工作流的适用条件和步骤，暂不执行。"],
+["autonomous-run","连续执行","工作流","route","定义可检查的结束条件，逐轮验证并记录进度。","请先说明「连续执行」工作流的适用条件和步骤，暂不执行。"],
+["autopilot-full","自动推进合并","工作流","route","每个合并请求分配一位负责人，独立验证后按授权合并。","请先说明「自动推进合并」工作流的适用条件和步骤，暂不执行。"],
+["autopilot-stack","准备系列合并请求","工作流","route","按依赖建立合并请求并独立验证，保留给用户审查和合并。","请先说明「准备系列合并请求」工作流的适用条件和步骤，暂不执行。"],
+["session-pickup","接手会话","工作流","route","重建先前任务的状态，重新核对关键结论并继续执行。","请先说明「接手会话」工作流的适用条件和步骤，暂不执行。"],
+["pause-safely","安全暂停","工作流","route","保存进行中的工作及恢复说明，标记尚未验证的部分。","请先说明「安全暂停」工作流的适用条件和步骤，暂不执行。"],
+["multi-phase-plan","多阶段规划","工作流","route","拆分依赖和交付次序，定义每个阶段的验收方法。","请先说明「多阶段规划」工作流的适用条件和步骤，暂不执行。"],
+["worktree-cleanup","工作树清理","工作流","route","盘点 Git 工作树，保护仍在使用的工作，仅移除授权目标。","请先说明「工作树清理」工作流的适用条件和步骤，暂不执行。"],
+["opening-a-pr","创建合并请求","工作流","route","根据修改准备标题、说明与验证证据，经授权后创建草稿。","请先说明「创建合并请求」工作流的适用条件和步骤，暂不执行。"],
+["principle-laziness-protocol","最小改动","工程原则","diamond","先找能删除的代码，再用最小的改动解决问题。","用当前项目中的例子讲解「最小改动」原则，只读分析。"],
+["principle-foundational-thinking","先定数据结构","工程原则","diamond","先理清核心类型、读写路径和共享状态，再写逻辑。","用当前项目中的例子讲解「先定数据结构」原则，只读分析。"],
+["principle-redesign-from-first-principles","从需求重新设计","工程原则","diamond","把新增需求当作初始条件，重新审视已有设计。","用当前项目中的例子讲解「从需求重新设计」原则，只读分析。"],
+["principle-attack-the-premise","检验共同假设","工程原则","diamond","两个基于相同假设的修复都失败时，直接检验这个假设。","用当前项目中的例子讲解「检验共同假设」原则，只读分析。"],
+["principle-subtract-before-you-add","先删后加","工程原则","diamond","先移除废弃代码、重复校验和无用引用，再新增逻辑。","用当前项目中的例子讲解「先删后加」原则，只读分析。"],
+["principle-minimize-reader-load","降低阅读负担","工程原则","diamond","减少读者要追踪的层级、隐式状态和中转调用。","用当前项目中的例子讲解「降低阅读负担」原则，只读分析。"],
+["principle-outcome-oriented-execution","围绕最终目标迁移","工程原则","diamond","规划迁移阶段时优先到达目标架构，避免留下临时兼容层。","用当前项目中的例子讲解「围绕最终目标迁移」原则，只读分析。"],
+["principle-experience-first","体验优先","工程原则","diamond","优先打磨用户真正需要的操作，逐项检查交互反馈。","用当前项目中的例子讲解「体验优先」原则，只读分析。"],
+["principle-exhaust-the-design-space","比较设计方案","工程原则","diamond","制作两到三个可操作的原型，在同样条件下比较效果。","用当前项目中的例子讲解「比较设计方案」原则，只读分析。"],
+["principle-build-the-lever","让操作可重复","工程原则","diamond","把重复工作或验证过程做成能再次执行的工具。","用当前项目中的例子讲解「让操作可重复」原则，只读分析。"],
+["principle-model-the-domain","领域建模","工程原则","diamond","用表、集合或状态机表达业务约束，减少散落的条件判断。","用当前项目中的例子讲解「领域建模」原则，只读分析。"],
+["principle-boundary-discipline","边界校验","工程原则","diamond","在系统入口解析和校验数据，让内部逻辑只处理可信值。","用当前项目中的例子讲解「边界校验」原则，只读分析。"],
+["principle-type-system-discipline","类型约束","工程原则","diamond","让类型排除无效状态，并要求调用方处理全部分支。","用当前项目中的例子讲解「类型约束」原则，只读分析。"],
+["principle-make-operations-idempotent","幂等操作","工程原则","diamond","设计可安全重试的操作，使部分失败后重跑仍得到相同结果。","用当前项目中的例子讲解「幂等操作」原则，只读分析。"],
+["principle-migrate-callers-then-delete-legacy-apis","迁移并移除旧接口","工程原则","diamond","更新所有调用方，在同一轮变更中移除旧接口。","用当前项目中的例子讲解「迁移并移除旧接口」原则，只读分析。"],
+["principle-separate-before-serializing-shared-state","隔离共享写入","工程原则","diamond","并发任务先拆分写入目标，只有必须共享时才串行执行。","用当前项目中的例子讲解「隔离共享写入」原则，只读分析。"],
+["principle-prove-it-works","验证实际结果","工程原则","diamond","实际运行功能、读取输出或检查最终产物，确认目标达成。","用当前项目中的例子讲解「验证实际结果」原则，只读分析。"],
+["principle-fix-root-causes","修复根因","工程原则","diamond","找到系统最先出错的位置，在那里修复问题。","用当前项目中的例子讲解「修复根因」原则，只读分析。"],
+["principle-sequence-verifiable-units","分步验证","工程原则","diamond","将任务拆成可独立验证的步骤，每步通过后再继续。","用当前项目中的例子讲解「分步验证」原则，只读分析。"],
+["principle-test-behavior-not-implementation","测试外部行为","工程原则","diamond","验证用户能观察到的结果，让内部重构不影响测试。","用当前项目中的例子讲解「测试外部行为」原则，只读分析。"],
+["principle-explain-the-number","解释测量结果","工程原则","diamond","找出限制因素，排除错误、缓存或跳过工作造成的测量偏差。","用当前项目中的例子讲解「解释测量结果」原则，只读分析。"],
+["principle-guard-the-context-window","控制上下文","工程原则","diamond","把大规模阅读和处理交给子任务，主对话保留结论与证据。","用当前项目中的例子讲解「控制上下文」原则，只读分析。"],
+["principle-never-block-on-the-human","减少不必要的等待","工程原则","diamond","在授权范围内继续可逆工作，遇到真正需要用户决定的事项再询问。","用当前项目中的例子讲解「减少不必要的等待」原则，只读分析。"],
+["principle-encode-lessons-in-structure","把经验变成约束","工程原则","diamond","将反复强调的要求落实为类型、检查脚本或自动化规则。","用当前项目中的例子讲解「把经验变成约束」原则，只读分析。"]
+],
+"edges":[
+["poteto-mode","architect",18,"当","跨函数设计时先确定接口"],
+["poteto-mode","swarm",18,"当","任务需要并行分工"],
+["poteto-mode","arena",18,"当","需要比较多个独立方案"],
+["poteto-mode","interrogate",18,"当","设计存在争议"],
+["poteto-mode","figure-it-out",89,"当","任务庞大、跨模块、无人值守或没有匹配流程"],
+["poteto-mode","unslop",19,"直","精简文字，包括最终回复"],
+["poteto-mode","technical-writing",19,"当","撰写文档、PR 说明或提交信息"],
+["poteto-mode","no-comments",20,"当","用户要求清理注释"],
+["poteto-mode","benchmark-checklist",23,"当","核查实测数据"],
+["poteto-mode","show-me-your-work",26,"当","任务耗时较长或无人值守"],
+["teach","how",13,"当","解释实现，小改动可按需选用"],
+["teach","why",13,"当","解释设计动机，小改动可按需选用"],
+["teach","unslop",18,"直","精简教学内容"],
+["architect","arena",10,"当","设计规模大或存在争议"],
+["automate-me","unslop",76,"直","精简技能文案"],
+["blast-radius","arena",37,"当","影响面广且允许独立尝试"],
+["blast-radius","unslop",47,"直","精简风险报告"],
+["figure-it-out","architect",29,"当","涉及难以撤销的设计决策"],
+["figure-it-out","show-me-your-work",45,"直","记录执行过程"],
+["interrogate","in-your-own-words",12,"直","复述审查意图"],
+["interrogate","arena",16,"复","复用部分阶段组织独立审查"],
+["ketchup-video","ketchup",8,"复","沿用回顾范围，改为视频输出"],
+["no-comments","why",17,"当","重要注释缺少依据时，可追查历史"],
+["no-comments","architect",18,"当","修复涉及结构设计"],
+["recall","automate-me",16,"交","需要将工作习惯写成技能"],
+["recall","unslop",32,"直","整理上下文简报"],
+["show-me-your-work","unslop",35,"直","精简决策记录"],
+["technical-writing","unslop",66,"直","精简文档"],
+["recall","session-pickup",16,"转","恢复指定会话"],
+["no-prose","eval",29,"复","盲测剩余指令是否有效"],
+["arena","principle-redesign-from-first-principles",37,"原","重新审视候选设计"],
+["arena","principle-prove-it-works",43,"原","验证候选结果"],
+["figure-it-out","principle-prove-it-works",18,"原","定义可检验的结束条件"],
+["figure-it-out","principle-never-block-on-the-human",22,"原","避免不必要的等待"],
+["figure-it-out","principle-foundational-thinking",26,"原","先定数据结构"],
+["figure-it-out","principle-laziness-protocol",29,"原","选择最小改动"],
+["figure-it-out","principle-separate-before-serializing-shared-state",30,"原","隔离写入目标"],
+["figure-it-out","principle-sequence-verifiable-units",37,"原","逐步验证"],
+["figure-it-out","principle-encode-lessons-in-structure",49,"原","将经验落实为约束"],
+["no-comments","principle-fix-root-causes",19,"原","仅借鉴修复意图"],
+["no-comments","principle-redesign-from-first-principles",19,"原","仅借鉴设计意图"],
+["no-prose","principle-encode-lessons-in-structure",18,"原","将指令落实为检查"],
+["show-me-your-work","principle-encode-lessons-in-structure",52,"原","把重复经验写成约束"],
+["typescript-best-practices","principle-type-system-discipline",8,"原","用类型表达约束"],
+["typescript-best-practices","principle-boundary-discipline",23,"原","参考边界校验规则"],
+["principle-explain-the-number","benchmark-checklist",13,"当","核对性能数据"],
+["investigation","why",7,"当","涉及设计动机"],
+["investigation","unslop",10,"直","整理调查结论"],
+["bug-fix","why",8,"直","查找回归历史"],
+["bug-fix","architect",9,"当","修改跨越函数边界"],
+["bug-fix","tdd",11,"当","本地测试成本低时先写失败测试"],
+["bug-fix","principle-sequence-verifiable-units",12,"原","按要求提交时分步验证"],
+["perf-issue","benchmark-checklist",5,"直","核对基准和结果"],
+["perf-issue","architect",17,"当","设计跨越函数边界"],
+["perf-issue","principle-sequence-verifiable-units",18,"原","每次尝试后验证"],
+["hillclimb","benchmark-checklist",8,"直","核查测量工具"],
+["hillclimb","show-me-your-work",9,"直","逐次记录尝试"],
+["hillclimb","principle-prove-it-works",5,"原","实测每次改动"],
+["hillclimb","principle-build-the-lever",8,"原","构建测量工具"],
+["hillclimb","principle-guard-the-context-window",12,"原","限定委派范围"],
+["hillclimb","principle-separate-before-serializing-shared-state",12,"原","并行测试假设时隔离写入"],
+["hillclimb","principle-sequence-verifiable-units",16,"原","每轮验证"],
+["hillclimb","principle-laziness-protocol",17,"原","同等指标保留简单方案"],
+["runtime-forensics","principle-guard-the-context-window",6,"原","大型数据交给子任务"],
+["trace-forensics","principle-guard-the-context-window",7,"原","大型数据交给子任务"],
+["feature","architect",6,"直","设计数据结构和接口"],
+["feature","arena",12,"当","需要且支持多方案比较"],
+["feature","interrogate",16,"当","设计存在争议"],
+["feature","principle-separate-before-serializing-shared-state",10,"原","拆分共享写入"],
+["feature","principle-sequence-verifiable-units",15,"原","每步单独检查"],
+["refactoring","figure-it-out",5,"当","大型或跨模块重构"],
+["refactoring","architect",9,"当","设计跨越函数边界"],
+["refactoring","principle-model-the-domain",8,"原","找出缺少的结构"],
+["refactoring","principle-foundational-thinking",9,"原","确定目标结构"],
+["refactoring","principle-redesign-from-first-principles",9,"原","按目标重新设计"],
+["refactoring","principle-subtract-before-you-add",10,"原","先删除冗余"],
+["refactoring","principle-laziness-protocol",10,"原","控制改动范围"],
+["refactoring","principle-migrate-callers-then-delete-legacy-apis",11,"原","接口变化时迁移调用方"],
+["refactoring","principle-prove-it-works",12,"原","验证行为不变"],
+["refactoring","principle-minimize-reader-load",13,"原","检查可读性"],
+["refactoring","principle-sequence-verifiable-units",14,"原","要求提交时逐步验证"],
+["prototype","architect",12,"当","原型结论交给架构设计"],
+["prototype","principle-exhaust-the-design-space",10,"原","比较多个原型"],
+["visual-parity","principle-separate-before-serializing-shared-state",7,"原","按组件隔离工作树"],
+["authoring-a-skill","principle-encode-lessons-in-structure",10,"原","用结构落实经验"],
+["eval","arena",20,"复","复用阶段 B 的隔离方法"],
+["autonomous-run","show-me-your-work",10,"直","逐轮记录检查点"],
+["autonomous-run","principle-sequence-verifiable-units",8,"原","每轮验证"],
+["autopilot-full","swarm",14,"直","独立验证变更"],
+["autopilot-full","ketchup",25,"直","汇报合并请求状态"],
+["session-pickup","principle-prove-it-works",9,"原","复核已有结论"],
+["multi-phase-plan","principle-sequence-verifiable-units",7,"原","逐个验证合并请求"],
+["autopilot-stack","autopilot-full",3,"复","沿用流程，保留最终合并步骤给用户"],
+["poteto-mode","investigation",91,"转","任务匹配「只读调查」时选择此流程"],
+["poteto-mode","bug-fix",91,"转","任务匹配「修复缺陷」时选择此流程"],
+["poteto-mode","feature",91,"转","任务匹配「开发功能」时选择此流程"],
+["poteto-mode","refactoring",91,"转","任务匹配「代码重构」时选择此流程"],
+["poteto-mode","perf-issue",91,"转","任务匹配「性能优化」时选择此流程"],
+["poteto-mode","hillclimb",91,"转","任务匹配「持续优化」时选择此流程"],
+["poteto-mode","runtime-forensics",91,"转","任务匹配「运行时诊断」时选择此流程"],
+["poteto-mode","trace-forensics",91,"转","任务匹配「分析性能记录」时选择此流程"],
+["poteto-mode","prototype",91,"转","任务匹配「制作原型」时选择此流程"],
+["poteto-mode","visual-parity",91,"转","任务匹配「界面对齐」时选择此流程"],
+["poteto-mode","authoring-a-skill",91,"转","任务匹配「编写技能」时选择此流程"],
+["poteto-mode","eval",91,"转","任务匹配「盲测评估」时选择此流程"],
+["poteto-mode","babysit",91,"转","任务匹配「跟进合并请求」时选择此流程"],
+["poteto-mode","shipping",91,"转","任务匹配「验证与合并」时选择此流程"],
+["poteto-mode","autonomous-run",91,"转","任务匹配「连续执行」时选择此流程"],
+["poteto-mode","autopilot-full",91,"转","任务匹配「自动推进合并」时选择此流程"],
+["poteto-mode","autopilot-stack",91,"转","任务匹配「准备系列合并请求」时选择此流程"],
+["poteto-mode","session-pickup",91,"转","任务匹配「接手会话」时选择此流程"],
+["poteto-mode","pause-safely",91,"转","任务匹配「安全暂停」时选择此流程"],
+["poteto-mode","multi-phase-plan",91,"转","任务匹配「多阶段规划」时选择此流程"],
+["poteto-mode","worktree-cleanup",91,"转","任务匹配「工作树清理」时选择此流程"],
+["poteto-mode","opening-a-pr",91,"转","任务匹配「创建合并请求」时选择此流程"],
+["poteto-mode","principle-laziness-protocol",34,"原","先找能删除的代码，再用最小的改动解决问题。"],
+["poteto-mode","principle-foundational-thinking",35,"原","先理清核心类型、读写路径和共享状态，再写逻辑。"],
+["poteto-mode","principle-redesign-from-first-principles",36,"原","把新增需求当作初始条件，重新审视已有设计。"],
+["poteto-mode","principle-attack-the-premise",37,"原","两个基于相同假设的修复都失败时，直接检验这个假设。"],
+["poteto-mode","principle-subtract-before-you-add",38,"原","先移除废弃代码、重复校验和无用引用，再新增逻辑。"],
+["poteto-mode","principle-minimize-reader-load",39,"原","减少读者要追踪的层级、隐式状态和中转调用。"],
+["poteto-mode","principle-outcome-oriented-execution",40,"原","规划迁移阶段时优先到达目标架构，避免留下临时兼容层。"],
+["poteto-mode","principle-experience-first",41,"原","优先打磨用户真正需要的操作，逐项检查交互反馈。"],
+["poteto-mode","principle-exhaust-the-design-space",42,"原","制作两到三个可操作的原型，在同样条件下比较效果。"],
+["poteto-mode","principle-build-the-lever",43,"原","把重复工作或验证过程做成能再次执行的工具。"],
+["poteto-mode","principle-model-the-domain",47,"原","用表、集合或状态机表达业务约束，减少散落的条件判断。"],
+["poteto-mode","principle-boundary-discipline",48,"原","在系统入口解析和校验数据，让内部逻辑只处理可信值。"],
+["poteto-mode","principle-type-system-discipline",49,"原","让类型排除无效状态，并要求调用方处理全部分支。"],
+["poteto-mode","principle-make-operations-idempotent",50,"原","设计可安全重试的操作，使部分失败后重跑仍得到相同结果。"],
+["poteto-mode","principle-migrate-callers-then-delete-legacy-apis",51,"原","更新所有调用方，在同一轮变更中移除旧接口。"],
+["poteto-mode","principle-separate-before-serializing-shared-state",52,"原","并发任务先拆分写入目标，只有必须共享时才串行执行。"],
+["poteto-mode","principle-prove-it-works",56,"原","实际运行功能、读取输出或检查最终产物，确认目标达成。"],
+["poteto-mode","principle-fix-root-causes",57,"原","找到系统最先出错的位置，在那里修复问题。"],
+["poteto-mode","principle-sequence-verifiable-units",58,"原","将任务拆成可独立验证的步骤，每步通过后再继续。"],
+["poteto-mode","principle-test-behavior-not-implementation",59,"原","验证用户能观察到的结果，让内部重构不影响测试。"],
+["poteto-mode","principle-explain-the-number",60,"原","找出限制因素，排除错误、缓存或跳过工作造成的测量偏差。"],
+["poteto-mode","principle-guard-the-context-window",64,"原","把大规模阅读和处理交给子任务，主对话保留结论与证据。"],
+["poteto-mode","principle-never-block-on-the-human",65,"原","在授权范围内继续可逆工作，遇到真正需要用户决定的事项再询问。"],
+["poteto-mode","principle-encode-lessons-in-structure",69,"原","将反复强调的要求落实为类型、检查脚本或自动化规则。"]
+]}
+</script>
+<script>
+const $ = s => document.querySelector(s)
+const shapes = {
+  network:'M8 5h8M5 8v8m14-8v8M8 19h8 M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2zM16 16h6v6h-6z',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  search:'M17 17l5 5M19 10.8a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17h.01',
+  box:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
+  route:'M5 8v8m3-11h8m-4-4 4 4-4 4M8 19h8M8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  users:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3.5a4 4 0 0 1 0 7.2M17 14a5 5 0 0 1 5 5v2',
+  split:'M12 21v-5C12 10 5 11 5 5V3m-3 3 3-3 3 3m4 10c0-6 7-5 7-11V3m-3 3 3-3 3 3',
+  shield:'M12 2c3 2 6 3 9 3v6q0 7-9 11-9-4-9-11V5q4 0 9-3M8 12l3 3 5-6',
+  pen:'M16 4l4 4M3 21l5-1L21 7q2-2 0-4t-4 0L4 16zM13 21h8',
+  file:'M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 5h5',
+  code:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18',
+  chart:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
+  history:'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v6l4 2',
+  diamond:'M12 2l10 10-10 10L2 12zM12 8v8M8 12h8',
+  book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15',
+  chat:'M3 3h18v15H9l-6 4zM7 8h10M7 13h6',
+  check:'M4 12l5 5L20 6',play:'M6 3l15 9-15 9z',tool:'M21 4l-5 5-2-2 5-5a6 6 0 0 0-8 7l-9 9 4 4 9-9a6 6 0 0 0 6-9z',
+  back:'M20 12H4m7-7-7 7 7 7', home:'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
+  next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  minus:'M5 12h14',plus:'M5 12h14M12 5v14',focus:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',
+  copy:'M9 9h12v12H9zM15 6V3H3v12h3',external:'M14 3h7v7m0-7-10 10m0-9H4v16h16v-7',
+  detail:'M3 3h18v18H3zM9 3v18M13 8h4m-4 5h4',
+  hub:'M9 3h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 8v4M5 16v-4h14v4'
+}
+const icon = key => `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${shapes[key]}"/></svg>`
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)))
+const root='poteto-mode'
+const colors={
+  调度:['#6845e8','#eeeaff'],规划:['#3d70e9','#eaf1ff'],协作:['#028e85','#dff7f2'],
+  验证:['#db7813','#fff1dd'],写作:['#ce5089','#feeaf3'],工具:['#516aaa','#e9eefc'],
+  学习:['#0d879e','#e3f8fc'],工作流:['#217cbb','#e5f3ff'],工程原则:['#13836c','#e2f6ef']
+}
+const types=['任务技能','工作流','工程原则']
+const kinds={直:'直接调用',当:'按条件调用',复:'复用步骤',转:'转入工作流',原:'应用原则',交:'转交任务'}
+const data=JSON.parse($('#data').textContent)
+const nodes=new Map(data.nodes.map(([id,name,group,symbol,desc,example])=>{
+  const type=types.includes(group)?group:types[0]
+  const [tone,soft]=colors[group]
+  const label=type==='工作流'?id:'$'+id
+  const src=type==='工作流'?'skills/poteto-mode/playbooks/'+id+'.md':'skills/'+id+'/SKILL.md'
+  const prompt=(type==='工作流'?'$poteto-mode':label)+' '+example
+  const style=`--tone:${tone};--soft:${soft}`
+  return [id,{id,name,group,type,desc,symbol,label,src,prompt,style,tone}]
+}))
+const edges=data.edges.map(([a,b,line,kind,why])=>({from:nodes.get(a),to:nodes.get(b),line,kind,why}))
+const all=[...nodes.values()]
+const badge=n=>`<span class="icon">${icon(n.id===root?'hub':n.symbol)}</span>`
+const short=n=>n.label.replace('$principle-','')
+const caption=n=>`<span><span class="name">${n.name}</span><span class="key">${short(n)}</span></span>`
+const item=(n,sub)=>`<button class="item" data-id="${n.id}" style="${n.style}">${badge(n)}<span><b>${short(n)}</b><small>${sub}</small></span>${icon('next')}</button>`
+const link=(src,text,tip)=>`<a href="${src}" target="_blank" rel="noopener" title="${tip}">${text}</a>`
+const stage=$('#stage'),world=$('#world'),aside=$('aside'),tip=$('#tip')
+let current,related,outgoing,incoming,showIn=false,page=0,slice=0,trail=[],zoom=1,x=0,y=0,base=1
+const other=e=>e.from===current?e.to:e.from
+function select(id,save=true,group=0,index=0){
+  if(save && current && (id!==current.id || group!==slice))trail.push([current.id,slice,page])
+  current=nodes.get(id)||nodes.get(root)
+  page=index
+  slice=group
+  outgoing=edges.filter(e=>e.from===current && (current.id!==root||e.to.type===types[slice]))
+  incoming=edges.filter(e=>e.to===current)
+  related=[...incoming,...outgoing]
+  showIn=!outgoing.length&&!!incoming.length
+  view(false)
+  $('#back').disabled=!trail.length
+  $('#slices').className=current.id===root?'segment':'crumb'
+  $('#slices').innerHTML=current.id===root?types.map((t,i)=>`<button data-slice="${i}" aria-pressed="${i===slice}">${t}<small>${edges.filter(e=>e.from===current&&e.to.type===t).length}</small></button>`).join(''):
+    `<button data-home>总调度</button>${icon('next')}<strong>${current.name}</strong>`
+  details()
+  graph()
+  window.scrollTo(0,0)
+}
+function details(){
+  const n=current, flow=n.type==='工作流'
+  aside.innerHTML=`<div class="bar"><span class="row">${icon('detail')}${flow?'工作流':n.type==='工程原则'?'原则':'技能'}详情</span>
+    ${link(n.src,'源文件 '+icon('external'),n.src)}</div>
+    <div class="detail"><div class="heading row" style="${n.style}">${badge(n)}
+    <div><h1 class="${n.label.length>17?'wide':''}">${n.label}</h1>
+    <span class="tag">${n.name} · ${n.group===n.type?n.type:n.group+'类技能'}</span></div></div>
+    <p>${n.desc}</p>
+    <div class="sample"><div class="row"><span>使用示例</span><button class="tiny" id="copy">${icon('copy')}复制</button></div>
+    <p><code>${n.prompt.split(' ')[0]}</code> ${n.prompt.slice(n.prompt.indexOf(' ')+1)}</p></div>
+    <h2>调用关系</h2><div class="tabs">
+    <button data-dir="out">下游 <span class="count">${outgoing.length}</span></button>
+    <button data-dir="in">上游 <span class="count">${incoming.length}</span></button></div>
+    <div id="relations"></div></div>`
+  relationList()
+  aside.scrollTop=0
+  $('#copy').onclick=async ev=>{
+    const btn=ev.currentTarget
+    try{await navigator.clipboard.writeText(n.prompt);btn.innerHTML=icon('check')+'已复制'}
+    catch{const range=document.createRange();range.selectNodeContents($('.sample p'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);btn.textContent=document.execCommand('copy')?'已复制':'请手动复制'}
+    setTimeout(()=>btn.innerHTML=icon('copy')+'复制',1800)
+  }
+}
+function relationList(){
+  document.querySelectorAll('[data-dir]').forEach(btn=>btn.setAttribute('aria-pressed',(btn.dataset.dir==='in')===showIn))
+  const list=showIn?incoming:outgoing
+  $('#relations').innerHTML=list.map(e=>`<div class="rel">${item(other(e),kinds[e.kind]+' · '+e.why)}${link(e.from.src+'#L'+e.line,'L'+e.line,e.from.src+' 第 '+e.line+' 行')}</div>`).join('')||
+    `<p class="note">${!related.length?'仓库没有记录该技能与其他节点的明确调用关系。可复制上方示例，在 Codex 中单独使用。':showIn?'没有记录其他节点调用此项。':'没有记录此项直接使用其他节点。'}</p>`
+}
+function graph(){
+  tip.hidden=true
+  const mobile=matchMedia('(max-width:600px)').matches
+  const limit=mobile?8:10
+  const pages=Math.max(1,Math.ceil(related.length/limit))
+  page=Math.min(page,pages-1)
+  const visible=related.slice(page*limit,(page+1)*limit)
+  const w=mobile?390:940,h=mobile?420:570,cx=w/2,cy=h/2
+  world.style.width=w+'px'
+  world.style.height=h+'px'
+  world.style.left='50%'
+  world.style.top='50%'
+  const box=(n,px,py,cls,i)=>`<button class="node ${cls} ${short(n).length>(mobile?20:21)?'long':''}" style="left:${px}px;top:${py}px;${n.style}" ${cls==='center'?'aria-current="true" aria-label="查看'+n.name+'详情"':'data-id="'+n.id+'" data-index="'+i+'"'}>${badge(n)}${caption(n)}</button>`
+  let cards=box(current,cx,cy,'center'),wires=''
+  const split=Math.ceil(visible.length/2)
+  visible.forEach((e,i)=>{
+    const n=other(e),left=i<split,side=left?-1:1
+    const count=left?split:visible.length-split
+    const j=left?i:i-split
+    let px,py,ax,ay,bx,by,c1,c2
+    if(mobile){
+      const row=Math.floor(j/2)
+      px=count%2&&j===count-1?cx:cx+(j%2?96:-96)
+      py=cy+side*((count<=2?134:85)+row*77)
+      ax=cx+(px-cx)*.32;ay=cy+side*35
+      bx=px;by=py-side*32
+      if(row===1){
+        ax=cx+(px-cx)*.04
+        c1=[ax,by-side*15];c2=[ax,by-side*14]
+      }else{
+        c1=[ax,ay+side*20];c2=[bx,by-side*15]
+      }
+    }else{
+      const offset=(j-(count-1)/2)*Math.min(137,460/Math.max(1,count-1))
+      px=cx+side*(342-53*Math.pow(offset/230,2));py=cy+offset
+      ax=cx+side*111;ay=cy+offset*.1
+      bx=px-side*119;by=py
+      c1=[ax+(bx-ax)*.46,ay];c2=[ax+(bx-ax)*.45,by]
+    }
+    const incomingEdge=e.to===current
+    const pts=[[ax,ay],c1,c2,[bx,by]]
+    if(incomingEdge)pts.reverse()
+    const color=n.tone
+    wires+=`<defs><marker id="m${i}" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0 0L6 3.5 0 7Z" fill="${color}" stroke="none"/></marker></defs>
+      <path id="wire${i}" d="M${pts[0]} C${pts[1]} ${pts[2]} ${pts[3]}" stroke="${color}" stroke-opacity=".65" stroke-width="1.75" ${e.kind==='直'?'':'stroke-dasharray="6 5"'} marker-end="url(#m${i})"/>`
+    cards+=box(n,px,py,left?'left':'right',i)
+  })
+  world.innerHTML='<svg aria-hidden="true">'+wires+'</svg>'+cards
+  $('.center').onclick=()=>{aside.scrollIntoView({block:'start'});aside.scrollTop=0}
+  world.querySelectorAll('[data-index]').forEach(el=>{
+    const i=el.dataset.index,e=visible[i]
+    const message=e.from.name+' → '+e.to.name+' · '+kinds[e.kind]+' · '+e.why
+    el.setAttribute('aria-description',message)
+    function show(){
+      $('#wire'+i).style.strokeOpacity=1
+      if(mobile)return
+      tip.textContent=message
+      tip.hidden=false
+      const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect()
+      tip.style.left=Math.max(5,Math.min(r.left-s.left+r.width/2-tip.offsetWidth/2,s.width-tip.offsetWidth-5))+'px'
+      tip.style.top=(r.top-s.top>tip.offsetHeight+65?r.top-s.top-tip.offsetHeight-8:r.bottom-s.top+8)+'px'
+    }
+    function hide(){tip.hidden=true;$('#wire'+i)?.style.removeProperty('stroke-opacity')}
+    el.onmouseenter=el.onfocus=show
+    el.onmouseleave=el.onblur=hide
+  })
+  $('#pager').innerHTML=pages===1?'':`<button data-page="-1" aria-label="上一页" ${page?'':'disabled'}>${icon('prev')}</button>${page+1} / ${pages}<button data-page="1" aria-label="下一页" ${page+1===pages?'disabled':''}>${icon('next')}</button>`
+  const dashed=[...new Set(visible.filter(e=>e.kind!=='直').map(e=>kinds[e.kind]))]
+  $('.legend').hidden=!visible.length
+  $('.legend').innerHTML='<span><i></i>直接调用</span><span><i></i>'+(dashed.length===1?dashed[0]:dashed.length?'其他关系':'按条件调用')+'</span>'
+  base=Math.min((stage.clientWidth-(mobile?8:22))/w,(stage.clientHeight-(mobile?155:146))/h,mobile?1.2:1.38)
+  reset()
+}
+function transform(){
+  world.style.transform=`translate(${x}px,${y}px) scale(${zoom*base}) translate(-50%,-50%)`
+  $('.ratio').textContent=Math.round(zoom*100)+'%'
+  $('#minus').disabled=zoom<=.6
+  $('#plus').disabled=zoom>=2
+}
+function reset(){zoom=1;x=0;y=0;transform()}
+$('#minus').onclick=()=>{zoom=Math.max(.6,zoom-.2);transform()}
+$('#plus').onclick=()=>{zoom=Math.min(2,zoom+.2);transform()}
+$('#fit').onclick=$('.ratio').onclick=reset
+let drag
+stage.onpointerdown=e=>{
+  if(e.target.closest('button')||e.button!==0)return
+  drag=[e.clientX-x,e.clientY-y]
+  stage.setPointerCapture(e.pointerId)
+  stage.classList.add('drag')
+}
+stage.onpointermove=e=>{
+  if(!drag)return
+  x=e.clientX-drag[0];y=e.clientY-drag[1]
+  transform()
+}
+stage.onlostpointercapture=()=>{drag=null;stage.classList.remove('drag')}
+function view(list){
+  $('main').hidden=list
+  $('#directory').hidden=!list
+  $('#mapTab').setAttribute('aria-current',!list)
+  $('#listTab').setAttribute('aria-current',list)
+}
+function directory(t){
+  view(true)
+  const groups=['全部',...types]
+  const byType=g=>all.filter(n=>g==='全部'||n.type===g)
+  $('#filters').innerHTML=groups.map(g=>`<button data-filter="${g}" aria-pressed="${g===t}">${g} <small>${byType(g).length}</small></button>`).join('')
+  $('#cards').innerHTML=byType(t).map(n=>`<button class="card" data-id="${n.id}" style="${n.style}"><span class="row">${badge(n)}${caption(n)}</span><p>${n.desc}</p></button>`).join('')
+  $('#directory').scrollTop=0
+}
+function search(){
+  const q=$('input').value.trim().toLowerCase().replace(/^\$/,'')
+  const matches=all.filter(n=>[n.label,n.name,n.type,n.group,n.desc].some(v=>v.toLowerCase().includes(q)))
+  if(q)matches.sort((a,b)=>Number(b.id===q||b.name===q)-Number(a.id===q||a.name===q))
+  $('#results').innerHTML=matches.map(n=>item(n,n.name+' · '+n.type)).join('')||'<p class="note">没有匹配项。试试「架构」或「teach」。</p>'
+  $('#results').scrollTop=0
+}
+$('.search').onclick=()=>{$('input').value='';search();$('#lookup').showModal();$('input').focus()}
+$('input').oninput=search
+$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#results button')?.click()}
+$('#help').onclick=()=>$('#manual').showModal()
+document.onkeydown=e=>{if(e.key==='/'&&!$('dialog[open]')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('.search').click()}}
+$('#back').onclick=()=>{const [id,group,index]=trail.pop();select(id,false,group,index)}
+$('#mapTab').onclick=()=>{view(false);graph()}
+$('#listTab').onclick=()=>directory('全部')
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button')
+  if(!btn)return
+  const d=btn.dataset
+  if('close' in d || d.id)btn.closest('dialog')?.close()
+  if(d.id)select(d.id)
+  if('home' in d)select(root)
+  if(d.slice)select(root,true,+d.slice)
+  if(d.page){page+=Number(d.page);graph()}
+  if(d.dir){showIn=d.dir==='in';relationList()}
+  if(d.filter)directory(d.filter)
+})
+window.onresize=()=>{if(!$('main').hidden)graph()}
+select(root,false)
+</script>
+</body>
+</html>
