@@ -28,57 +28,91 @@ nav [aria-current=true]:after{content:'';position:absolute;inset:auto 0 -1px;bac
 kbd{margin-left:auto;border:1px solid #dddfea;border-radius:5px;padding:0 6px;background:white;font:13px/20px var(--mono)}
 #help{color:#525a70;font-size:13px}
 #help:hover{color:var(--accent)}
-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(338px,26vw,410px);height:calc(100dvh - 68px);min-height:530px}
-#workspace{position:relative;overflow:hidden;background-color:#f8f9fd;background-image:radial-gradient(#dce0ed .95px,transparent 1px);background-size:20px 20px}
-#stage{position:absolute;inset:0;cursor:grab;touch-action:none;overflow:hidden}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,25vw,406px);height:calc(100dvh - 68px);min-height:490px}
+#workspace{display:flex;flex-direction:column;background-color:#f8f9fd;min-width:0;position:relative}
+#stage{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;user-select:none;background:radial-gradient(#d8ddea .9px,transparent 1px) 0 0/19px 19px}
 #stage.drag{cursor:grabbing}
-#world{position:absolute;transform-origin:0 0;width:940px;height:570px}
-#world>svg{width:100%;height:100%;overflow:visible;position:absolute;pointer-events:none}
-#world:before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:315px;height:315px;border-radius:50%;background:radial-gradient(circle,#e1dbff99 10%,#edeaff33 68%,transparent 70%);border:1px solid #8062f518;box-shadow:0 0 0 44px #9174f505}
-#world:after{content:"";position:absolute;left:50%;top:50%;width:242px;height:242px;transform:translate(-50%,-50%);border:1px dashed #8366ff35;border-radius:50%;pointer-events:none}
-.node{position:absolute;transform:translate(-50%,-50%);width:223px;height:78px;background:white;box-shadow:0 3px 7px #29275609,0 1px 2px #29275607;border-radius:15px;border:1px solid #dde1ec;padding:11px 14px;justify-content:flex-start;text-align:left;gap:12px;transition:box-shadow .18s,border-color .18s;z-index:1}
-.node:hover,.node.hot{box-shadow:0 4px 20px color-mix(in srgb,var(--tone) 17%,transparent);border-color:var(--tone);color:var(--tone)}
-.node:before{content:"";width:7px;height:7px;background:var(--tone);border:2px solid white;border-radius:50%;position:absolute;left:-6px}
-.node.left:before{left:auto;right:-6px}
+#world{position:absolute;transform-origin:0 0}
+#world>svg{position:absolute;overflow:visible;pointer-events:none;width:100%;height:100%}
+#world .wire{stroke:#a7b7d1;stroke-width:1.6}
+#world .wire.active{stroke:var(--accent);stroke-width:2.2}
+#world .wire.track{stroke:#937eea;stroke-width:2}
+#world .conditional{stroke-dasharray:5 4}
+#world .sequence{stroke:#bb8330}
+.node{position:absolute;transform:translateY(-50%);display:flex;align-items:center;background:white;border:1px solid #d7deeb;border-radius:11px;box-shadow:0 2px 4px #21395c08;height:50px}
+.node:hover,.node.onpath{border-color:var(--tone)}
+.node.selected{border-color:var(--accent);box-shadow:0 0 0 3px #6646ed20,0 3px 9px #3424750d}
+.pick{min-width:0;width:100%;height:100%;padding:0 10px;gap:10px;text-align:left;justify-content:flex-start;border-radius:10px}
+.pick:hover{color:var(--tone)}
+.pick>span:last-child{min-width:0}
 .icon{display:inline-grid;place-items:center;border-radius:11px;width:41px;height:41px;background:var(--soft);color:var(--tone);flex:none}
 .icon svg{width:22px;height:22px}
 .name{font-size:16px;font-weight:650;display:block;line-height:1.35}
 .key{font:13px/1.25 var(--mono);color:var(--muted);display:block;margin-top:5px;overflow-wrap:anywhere}
-.node.long .key{font-size:11px;line-height:1.16}
-.node:not(.center) .key{word-break:normal;text-wrap:balance}
-.node[data-id="benchmark-checklist"] .key{font-size:12px}
-.node.long .name{font-size:14px}
-.node.center{background:linear-gradient(118deg,#7656f8,#5337db);border:1px solid #7455f6;box-shadow:0 0 0 6px #7957f521,0 9px 25px #5433d338;color:white;width:216px;min-height:90px;height:auto;justify-content:center;cursor:default;padding:16px;gap:11px}
-.center:before{display:none}
-.center .icon{background:#ffffff24;color:white;width:44px;height:44px}
-.center .name{font-size:18px}
-.center .key{color:#efeaff;font-size:14px}
-.center.long .key{font-size:12px}
-.node.center{padding-block:11px}
-.center.long .name{font-size:15px}
-#top,#bottom{position:absolute;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;gap:10px;z-index:2}
-#top{top:22px}
-#bottom{bottom:22px}
-#top>*,#bottom>*{pointer-events:auto}
-.ctrl,.segment,.legend,.crumb{border-radius:11px;background:#fff;box-shadow:0 2px 6px #29275608;border:1px solid var(--line);font-size:13px}
-.ctrl button{width:37px;height:37px}
-.ctrl button:hover{background:#f6f5ff;border-radius:9px}
-.ctrl svg{width:17px}
-.ctrl .divider{height:18px;border-left:1px solid var(--line)}
+.node .name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .key{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.node .icon{width:30px;height:30px;border-radius:8px;font:600 13px var(--mono)}
+.node .icon svg{width:18px;height:18px}
+.node .toggle{flex:none;width:23px;height:23px;border-radius:50%;position:absolute;left:100%;margin-left:-9px;border:1px solid #ced7e7;color:#546483;background:white}
+.node .toggle svg{width:14px;height:14px;stroke-width:2.3}
+.node .toggle[aria-expanded=true],.node .toggle:hover{background:var(--tone);border-color:var(--tone);color:white}
+.node:has(.toggle) .pick{padding-right:15px}
+.node.hub{height:68px;border-radius:15px;background:linear-gradient(120deg,#7554f6,#5035cf);border:1px solid #5938d7;color:white;box-shadow:0 5px 18px #4e33c531}
+.node.hub .pick{color:white;justify-content:center}
+.hub .icon{background:#ffffff22;color:white;width:34px;height:34px}
+.hub .key{color:#ece8ff;font-size:13px}
+.hub .name{font-size:17px}
+.node.step .key{font-family:inherit}
+.node.row-node{height:calc(var(--pitch) - 4px);border-radius:7px}
+.row-node .pick{padding-left:6px;gap:8px}
+.row-node .pick>span:last-child{display:flex;align-items:center;justify-content:space-between;gap:7px;flex:1}
+.row-node .name{font-size:14px;flex:none}
+.row-node .key{font-size:11px;margin:0;text-align:right}
+.row-node .icon{height:calc(var(--pitch) - 10px);max-height:26px;width:24px;border-radius:5px;font-size:11px}
+.row-node .toggle{width:20px;height:20px}
+.row-node.selected{background:#f3f1ff}
+.row-node.selected .name{color:#5435cb}
+.row-node.selected .icon{color:white;background:var(--accent)}
+#top,#bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 18px;background:#fcfdff;z-index:1;flex-wrap:wrap}
+#top{border-bottom:1px solid var(--line)}
+#bottom{border-top:1px solid var(--line);padding-block:9px}
+.ctrl,.segment{border-radius:9px;background:#fff;box-shadow:0 1px 3px #29275606;border:1px solid var(--line);font-size:13px}
+.ctrl button{width:34px;height:33px;border-radius:8px}
+.ctrl button:hover:not(:disabled){background:#f2efff}
+.ctrl .divider{height:16px;border-left:1px solid var(--line)}
 .ctrl .ratio{min-width:50px;font:13px var(--mono)}
-.segment{padding:4px;gap:3px;color:#61697e;font-weight:550}
-.segment button,.crumb{border-radius:7px;padding:6px 14px}
+.ctrl svg{width:16px;height:16px}
+#branches button{width:auto;padding:0 11px;gap:5px}
+.segment{padding:3px;gap:3px;color:#61697e;font-weight:550}
+.segment button{border-radius:6px;padding:6px 11px}
 .segment small,.count{font:12px var(--mono);opacity:.85}
 .segment [aria-pressed=true]{background:#eeeafd;color:#5939d4}
-.crumb{gap:8px;max-width:68%;overflow-wrap:anywhere}
-.legend{padding:9px 14px;gap:17px;color:#5b6478;font-size:12px}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:22px;border-top:2px solid #9181e4;position:relative}
-.legend i:after{content:"";position:absolute;border:4px solid transparent;border-left:5px solid #9181e4;right:-6px;top:-5px}
-.legend span+span i{border-top-style:dashed}
-#pager{display:flex;align-items:center;position:absolute;left:50%;bottom:21px;transform:translateX(-50%);z-index:2}
-#pager:empty{display:none}
-#tip{position:absolute;background:#24243c;color:white;max-width:270px;padding:8px 13px;font-size:13px;border-radius:8px;pointer-events:none;z-index:3}
+.legend,.legend span,.actions{display:flex;align-items:center;gap:10px}
+.legend{gap:16px;color:#5b6478;font-size:12px}
+.legend span{gap:6px}
+.legend i{width:20px;border-top:2px solid #91a4c4}
+.legend span:nth-child(2) i{border-top-style:dashed}
+.legend span:last-child i{border-color:#bb8330}
+#tip{position:absolute;background:#24243c;color:white;max-width:285px;padding:8px 13px;font-size:13px;border-radius:8px;pointer-events:none;z-index:3}
+.path{font-size:12px;line-height:1.8;color:#6b7289;padding-top:15px;overflow-wrap:anywhere}
+.path button{color:#5b47bf}
+.path span{margin:0 6px;color:#9ba5b9}
+.context{font-size:13px;padding:9px 11px;border-left:3px solid var(--accent);background:#f7f6ff;margin-top:11px}
+.steps{padding:0;list-style:none;margin:12px 0 23px}
+.steps li{position:relative;padding:0 0 14px 32px}
+.steps li:not(:last-child):before{content:'';position:absolute;left:10px;top:21px;bottom:0;border-left:1px solid #d8deec}
+.steps li:last-child{padding-bottom:0}
+.steps b{position:absolute;left:0;top:0;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#eef1fa;color:#536589;font:600 12px var(--mono)}
+.steps .here b{background:var(--accent);color:white}
+.steps strong{font-size:14px}
+.steps p{margin-top:3px;font-size:13px;line-height:1.65}
+.steps em{font:12px "Microsoft YaHei",sans-serif;color:#8f5804;background:#fff3d8;padding:2px 6px;border-radius:5px;margin-left:6px}
+.steps a{float:right;font:12px var(--mono);color:#697395;padding-top:3px}
+#locations{margin:16px 0;display:grid;gap:5px}
+#locations summary{cursor:pointer;color:#6445d6;font-size:13px}
+#locations button{display:block;width:100%;text-align:left;font-size:12px;padding:6px 8px;border-radius:6px;line-height:1.5}
+#locations [aria-current=true]{background:#eeeafd;color:#5335c4}
+#locations button:hover{background:#f4f5f9}
 aside{background:white;border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}
 .detail{padding:0 24px 32px}
 .bar{height:62px;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 24px;font-weight:600;font-size:15px}
@@ -133,47 +167,38 @@ input{border:none;outline:none!important;flex:1;min-width:0}
 [hidden]{display:none!important}
 @media(max-width:1080px){
 header{padding:0 18px;gap:30px}nav{gap:18px}.tools{gap:14px}
-#top,#bottom{left:12px;right:12px}.segment button{padding:6px 9px}
 main{grid-template-columns:minmax(0,1fr) 310px}.detail,.bar{padding-inline:18px}
-.legend{gap:10px;padding:9px}.legend i{width:15px}
+#top,#bottom{padding:9px 10px}.segment button{padding:6px 8px}
+.legend{gap:9px}.legend i{width:12px}
+#branches svg{display:none}
 }
-@media(max-width:900px){
-main{height:auto;display:block}#workspace{height:clamp(510px,67vh,780px)}
+@media(max-width:940px){
+main{height:auto;display:block}#workspace{height:clamp(550px,75dvh,900px)}
 aside{border-top:1px solid var(--line);border-left:0}
 header{height:58px;gap:20px}.brand{font-size:18px}.brand svg{width:29px}
 #directory{height:calc(100dvh - 58px)}
 .search{background:none;padding:0;width:auto;border:none}.search span,kbd,#help span{display:none}
 nav button{font-size:14px}
 }
-@media(max-width:600px){
+@media(max-width:620px){
+.row-node .key{display:none}
+.row-node .name{font-size:15px}
+.row-node .toggle{height:25px;width:25px}
+.row-node .pick{gap:5px}
+.node.hub .icon{display:none}
 header{gap:12px;padding:0 13px;justify-content:space-between}
 nav{gap:14px}nav svg{display:none}.brand{gap:5px;font-size:16px}.brand svg{width:24px}
 .tools{margin-left:0}.tools svg{width:18px}
-#workspace{height:570px}
-#top{top:12px;gap:4px}#bottom{bottom:12px}
-.segment{font-size:12px;gap:1px;padding:3px}.segment button{padding:6px 7px;gap:4px}
-.segment small{font-size:11px}
-.ctrl button{width:30px;height:32px}.legend{font-size:11px;gap:9px;padding:7px}
-#pager{bottom:51px}
-#world{margin-top:-17px}
-#world:before{width:205px;height:205px}#world:after{width:175px;height:175px}
-.node{width:174px;height:58px;gap:8px;padding:7px 9px;border-radius:11px}
-.node .icon{width:31px;height:31px;border-radius:8px}
-.node .icon svg{width:18px;height:18px}
-.node .name{font-size:14px}.node .key{font-size:11px;margin-top:3px}
-.node.long .name{font-size:12px}.node.long .key{font-size:10px;line-height:1.1}
-.node.long:not(.center) .icon{display:none}
-.node[data-id="benchmark-checklist"] .key{font-size:11px}
-.node.long:not(.center) .key{font-size:10px}
-.node.center{width:187px;min-height:66px;padding:10px}
-.node.center .key{font-size:12px}
-.node.center.long .key{font-size:10px}
-.node.center{padding-block:6px}
-.node.center.long .icon{display:none}
-.node:before{display:none}
-.crumb{font-size:12px;padding:6px 9px}
+#top,#bottom{gap:6px;padding:7px 9px}
+#slices{width:100%;justify-content:space-evenly}
+#slices button{flex:1;white-space:nowrap}
+.actions{width:100%;justify-content:space-between}
+#branches svg{display:block}
+.legend{font-size:11px;gap:8px}.legend i{width:10px}
+.ctrl button{width:30px;height:32px}
 }
-@media(max-width:390px){.segment small,.brand span{display:none}.legend{font-size:10px}.legend i{width:10px}}
+@media(max-width:450px){.legend span:first-child{display:none}.legend{gap:6px}.legend span{gap:4px}}
+@media(max-width:370px){.legend,.brand span{display:none}}
 </style>
 <body>
 <header>
@@ -187,15 +212,19 @@ nav{gap:14px}nav svg{display:none}.brand{gap:5px;font-size:16px}.brand svg{width
 </header>
 <main>
   <section id="workspace" aria-label="技能调用图谱">
-    <div id="stage"><div id="world"></div></div>
-    <div id="top"><div id="slices"></div><div class="ctrl"><button id="back" data-icon="back" aria-label="返回上个节点" title="返回上个节点"></button><div class="divider"></div><button data-home data-icon="home" title="回到总调度" aria-label="回到总调度"></button></div></div>
-    <div id="bottom">
-      <div class="ctrl"><button id="minus" data-icon="minus" aria-label="缩小"></button><button class="ratio" title="重置缩放"></button><button id="plus" data-icon="plus" aria-label="放大"></button><div class="divider"></div><button id="fit" data-icon="focus" aria-label="适应画布" title="适应画布"></button></div>
-      <div class="legend"><span><i></i>直接调用</span><span><i></i>按条件调用</span></div>
+<div id="top">
+      <div id="slices" class="segment"></div>
+      <div class="actions">
+        <div class="ctrl" id="branches"><button id="expand" data-icon="expand">全部展开</button><div class="divider"></div><button id="collapse" data-icon="collapse">全部折叠</button></div>
+        <div class="ctrl"><button id="back" data-icon="back" aria-label="返回上个节点" title="返回上个节点"></button><div class="divider"></div><button data-home data-icon="home" title="回到总调度" aria-label="回到总调度"></button></div>
+      </div>
     </div>
-    <div id="pager" class="ctrl"></div>
-    <div id="tip" hidden></div>
-  </section>
+    <div id="stage" tabindex="0" aria-label="工作流树，滚轮移动，按住 Ctrl 滚轮缩放"><div id="world"></div><div id="tip" hidden></div></div>
+    <div id="bottom">
+      <div class="ctrl"><button id="minus" data-icon="minus" aria-label="缩小"></button><button class="ratio" title="重置缩放"></button><button id="plus" data-icon="plus" aria-label="放大"></button><div class="divider"></div><button id="fit" data-icon="focus" aria-label="适应画布" title="查看全图"></button></div>
+      <div class="legend"><span><i></i>调用关系</span><span><i></i>条件调用</span><span><i></i>执行步骤</span></div>
+    </div>
+</section>
   <aside aria-label="当前节点详情"></aside>
 </main>
 <section id="directory" hidden><h1>技能目录</h1><div id="filters" class="segment"></div><div id="cards"></div></section>
@@ -206,12 +235,39 @@ nav{gap:14px}nav svg{display:none}.brand{gap:5px;font-size:16px}.brand svg{width
 <dialog id="manual">
   <div class="bar">如何阅读图谱<button data-close data-icon="close" aria-label="关闭"></button></div>
   <div id="guide">
-    <h3>先选一个想了解的技能</h3><p>点击节点查看用途和示例。试试 <button data-id="teach">$teach</button>，看看它怎样组合源码分析和历史调查。点击左上角品牌回到总调度，按 / 搜索。</p>
-    <h3>沿箭头看调用方向</h3><p>箭头从发起方指向目标。实线表示直接调用，虚线表示满足条件后调用、转入工作流、复用步骤或应用原则。悬停可查看条件，详情列出全部相邻关系。拖动空白处可移动画布。</p>
-    <h3>区分技能、工作流和原则</h3><p>任务技能执行具体操作。<button data-id="poteto-mode">总调度</button> 按任务选择工作流，例如 <button data-id="bug-fix">修复缺陷</button>。工程原则指导决策，例如 <button data-id="principle-prove-it-works">验证实际结果</button>。总调度的首条规则要求先复述目标和最小改动，再继续执行。</p>
-    <h3>查看依据</h3><p>本页根据本地仓库 f71229f 的 SKILL.md 与工作流文件人工整理。仅展示明确的仓库内关系，不推断实际运行次数，也不把普通示例当作调用。行号链接指向发起方文件，浏览器可能只打开文件开头。移动 HTML 后需保留仓库相对路径才能打开源文件。</p>
-  </div>
+<h3>从左向右读一条分支</h3><p>总调度在最左边。点击工作流查看详情和执行顺序，用节点右侧的加减号展开或折叠。相同技能在不同路径下各有一个节点，展开状态相互独立。</p>
+    <h3>分清调用与顺序</h3><p>蓝灰色连线表示调用、转入、复用或应用原则，虚线标明条件调用。分支上下位置不代表执行顺序。展开金色的「执行步骤」查看编号及可并行的任务。</p>
+    <h3>查找技能</h3><p>按 / 搜索，例如 <button data-id="architect">$architect</button>。在详情的「出现位置」中切换不同路径。没有从总调度引出的技能可通过技能目录单独查看。</p>
+    <h3>移动与缩放</h3><p>拖动画布或滚动浏览，按住 Shift 滚动可横移。用底部按钮或 Ctrl 加滚轮缩放。点击百分比恢复默认大小，点击取景框查看全图。</p>
+    <h3>核对依据</h3><p>调用关系和步骤依据本地技能及工作流文件整理。源文件链接使用相对路径，行号定位取决于浏览器支持。图谱不代表实际运行记录。</p>
+</div>
 </dialog>
+<script type="application/json" id="steps">
+{
+"investigation":[[5,"明确只读范围","围绕用户的问题调查，交付带出处的解释或建议。保留现有代码，不创建合并请求。",0],[7,"追踪相关实现","沿代码查找入口、调用路径和关键条件。涉及设计动机时，用 $why 追溯决策记录。",0],[9,"说明依据和取舍","标出关键文件、工作原理和注意事项。遇到选型问题，列出各方案的取舍并说明判断。",0],[10,"精简调查结论","用 $unslop 删去套话。若需要改动代码，先交回调查结果，再转入修复或开发流程。",0]],
+"bug-fix":[[7,"复现故障","在出现故障的界面或命令行复现问题。必要时构造触发条件、添加观测点，记录失败结果。",0],[8,"排除错误假设","结合回归历史列出可能原因，逐轮收集运行证据，直到能解释故障机制或确认阻碍。",0],[9,"设计并委派修复","修改跨函数边界时，先用 $architect 确定接口。明确子任务范围，交给执行者实现。",0],[10,"重跑原始场景","亲自按原步骤验证，保留修复前后的输出。只通过单元测试或换环境测试都不足以确认修复。",0],[11,"按授权交付","需要提交时先记录失败用例，再提交修复。适合低成本本地测试时用 $tdd。仅在用户要求时创建合并请求。",0]],
+"feature":[[5,"梳理现有实现","追踪受影响的子系统，用 $architect 明确数据结构、模块边界和接口形态。",0],[7,"拆分独立任务","先处理阻塞事项。不同文件或服务可并行，共享写入先拆分，无法拆分时串行执行。",1],[12,"指定实现负责人","耦合改动由一人负责，写清范围与验收标准，检查所有调用方。需要比较方案时可用 $arena。",0],[13,"逐步验证功能","每一步都在实际使用环境验证。标记无法确认的结果。需要提交时按依赖顺序组织改动。",0],[16,"复核争议与交付","设计有争议时用 $interrogate 独立复核。只有用户要求创建合并请求时才进入该流程。",0]],
+"refactoring":[[5,"划定结构调整范围","功能变更与缺陷修复单独处理。大型或跨模块重构交给 $figure-it-out 制订方案。",0],[7,"固定现有行为","用特征测试、快照或等价性脚本记录现有行为。缺少覆盖时先补上，再移动代码。",0],[8,"设计目标结构","找出能消除分支或非法状态的数据结构。涉及跨函数调整时，先用 $architect 设计接口。",0],[10,"清理并小步迁移","先移除无用代码。可委派机械修改，逐步核对行为。迁移全部调用方后，同批删除旧接口。",0],[12,"验证等价与可读性","在实际产物上对比输出或回放基线。撤回没有降低阅读负担的改动，按授权分步提交或创建合并请求。",0]],
+"perf-issue":[[5,"采集性能基线","在真实界面或命令行记录性能轨迹，用 $benchmark-checklist 检查基线及后续测量。",0],[6,"按成本排查瓶颈","先排除无用或重复的工作，再考虑降频、延后、后台执行、并发和降低单次成本。达标即停。",0],[17,"实施并复测","依据轨迹制订方案，跨函数时先设计接口。委派实现并审查修改，每次尝试后重新采集轨迹。",0],[19,"对比实测结果","对比同一场景的基线、结果与差值，提供记录路径和测量限制。仅在用户要求时发起合并请求。",0]],
+"hillclimb":[[7,"确定指标与终点","用真实负载复现问题，确定单一指标、改进方向、目标值和最低尝试次数。",0],[8,"固定测量方法","用不同负载证明测量能区分差异，记录错误数、工作量、重复测量基线与回归测试结果。",0],[9,"记录假设与决策","建立决策记录。每次尝试前回看上轮数据，提出能由系统结构解释、可验证的假设。",0],[11,"并行检验独立假设","每轮每位执行者只验证一个假设。多个独立假设可分给不同执行者，各自使用独立工作树。",1],[13,"决定保留或撤回","只有改善超出噪声且回归测试通过才保留。记录每次结果，获授权后每项有效改动单独提交。",0],[17,"判断是否结束","停滞时更换思路。达标或剩余收益不抵成本时结束，说明未达目标的原因。按要求创建合并请求。",0]],
+"runtime-forensics":[[5,"捕获运行现场","针对高占用、泄漏或画面异常，从实际运行进程采集处理器性能记录、堆快照或渲染轨迹。",0],[6,"缩小异常范围","将大型记录交给子任务解析，保留耗时函数、对象引用链或无输入仍执行的循环等关键证据。",0],[7,"验证触发机制","在运行中的程序加观测点或临时调整逻辑，验证假设是否能解释异常现象。",0],[8,"定位到源代码","指出调度或分配发生的文件、符号和行号，附原始记录路径。仅在用户要求时继续修复或优化。",0]],
+"trace-forensics":[[5,"识别已有记录","直接读取现有性能记录，按格式选择解析工具。大型文件交给子任务处理，保留关键发现。",0],[8,"整理为可查询数据","按样本、栈帧或节点整理数据，例如导入 SQLite，便于定位耗时、泄漏和阻塞。",0],[9,"追踪关键路径","沿调用树找耗时函数，沿对象引用链找泄漏来源，或检查被阻塞线程及其等待原因。",0],[10,"映射到源代码","用文件中的符号信息定位函数、文件和行号。缺少映射时，明确说明证据不足。",0],[11,"确认诊断可信度","有成对记录时对照验证，否则将结论标明为假设。给出证据和路径，未经要求不修改代码。",0]],
+"prototype":[[7,"明确待定问题","指定要验证的布局、交互、性能或行为选择。没有待定问题时，直接转入功能开发。",0],[8,"确定设计方向","方向开放时，收集参考并整理主题、配色和布局供选择。方向明确时跳过这一步。",0],[9,"搭建临时原型","在独立临时目录中用简单页面或脚本复现问题。比较多个版本时，提供标注清楚的切换入口。",0],[11,"观察实际表现","逐个操作界面并截图，或运行脚本记录实际输出和时间。用这些证据比较候选方案。",0],[12,"交付方案结论","列出取舍、建议与临时文件路径。原型仅用于决策，正式实现交给功能开发或架构设计。",0]],
+"visual-parity":[[5,"固定截图基线","迁移前记录组件各状态的截图。对比两套实现时也要采集目标图，缺少基线时不宣称一致。",0],[6,"保护对照条件","保持基线和比较工具不变。发现参考图有疑问时暂停确认，避免为通过检查而调整对照条件。",0],[7,"按组件并行迁移","先完成共享基础组件。其余组件各指定一位负责人，在独立工作树中并行迁移。",1],[8,"逐像素验证","逐个组件比对截图。任何非零差异都要排查，修复后重测并报告余差。按要求分批创建合并请求。",0]],
+"authoring-a-skill":[[5,"编写技能内容","可用时采用 $skill-creator，保留原有调用策略，将任务专属规则放在技能或配套参考文件中。",0],[6,"检查声明与引用","检查文件头的名称和描述，确认引用文件存在，指向其他技能的相对链接能正确解析。",0],[7,"按变更性质验证","结构性改动运行测试用例，主观措辞调整可跳过。仅在用户要求时创建合并请求，并汇报设计与验证结果。",0]],
+"eval":[[17,"预设评估规则","先固定候选版本、对照、任务、评分规则、排除条件及采纳门槛。必要时加入负对照和消融实验。",0],[18,"准备盲测环境","为每个候选版本准备隔离目录，隐藏实验线索。使用自然任务描述，先试跑基线确认难度合适。",0],[20,"隔离并行试验","按 $arena 的分派方式，让独立执行者完成相同任务。记录样本与波动，缺少独立环境时只做确定性检查。",1],[21,"匿名评分与核查","先做确定性检查，主观部分交给独立盲审。核查授权范围内的试验记录，报告退出样本及污染风险。",0],[23,"复查与综合判断","逐份阅读产物并对照评分。说明分歧，必要时展示匿名样例，提出采纳、精简或放弃的建议。",0]],
+"babysit":[[5,"指定跟进方式","先声明本次是持续跟进至可合并、仅处理评审讨论，还是只检查一次状态。只读模式下仅报告。",0],[7,"优先检查冲突","发现冲突或基线过期时，报告需处理的分支并暂停。此流程不执行变基、改目标分支或强推。",0],[8,"处理评审和检查","依次处理评审讨论与持续集成。偶发失败可重试一次，只修复本次改动导致的问题。",0],[9,"核实反馈与权限","逐条验证自动评审意见，敏感问题交由负责人判断。获授权后再发布回复，跟进本身不授权合并。",0]],
+"shipping":[[5,"确认权限与独立验证","确认合并授权和目标分支。由独立评审者实测基线与当前版本并记录结论，证据不足时暂停合并。",0],[6,"确定连续可合并范围","从最底层未合并请求起向上检查，遇到首个未验证通过的请求即停。上层依赖项必须等待。",0],[7,"复查补丁是否变化","比较评审时与当前补丁的标识。无法证明结果仍适用时重新验证，对新改动另做检查和审查。",0],[8,"从底层逐个合并","一次只合并最底层的请求。回读状态和目标分支确认已进入主干，更新下一项的基线并复查。",0],[9,"监测并按范围停止","等待实际合并完成，停滞时先查明原因。到达已验证范围上限后结束，扩大范围需重新验证。",0]],
+"autonomous-run":[[5,"约定结束条件","开始前写明可以检查的完成条件，例如原故障复现用例通过、全部指定测试通过或像素差为零。",0],[6,"等待有效事件","使用可用的监测机制，必要时在当前会话限时轮询。只有明确要求且受支持时才安排定期检查。",0],[7,"小步修改与验证","每次只做证据支持的改动，逐步验证并撤回无效尝试。仅在授权范围内提交。",0],[9,"逐轮记录进展","记录每轮变化和目标进展。无关问题另记，缺少必要权限或遇到确实阻塞的决策时暂停。",0],[11,"核对最终条件","达标后结束。停滞时换方法继续，确实无路可走时说明阻碍，保留原有验收标准。",0]],
+"autopilot-full":[[7,"确认每项授权","核对允许执行和合并的队列。用户保留的请求或队列外请求只推进到可合并状态。",0],[8,"并行推进独立请求","每个合并请求由一位负责人在独立工作树中从主干开发，跟进检查并报告待验证版本。",1],[14,"并行独立复核","由未参与实现的验证者分头运行检查、实测关键行为和审查差异。重大改动需重新组织完整复核。",1],[17,"核对待合并版本","合并前检查主干变化对补丁的影响。必要时更新基线并重新验证，只有当前版本检查通过且获授权才能合并。",0],[20,"复核例外与进度","主协调者审查放宽检查条件的证据并跟踪各负责人进度。不得绕过平台审批或停用检查。",0],[23,"执行停止与汇报","收到停止指令时所有负责人立即停止写入。汇报每项请求的状态、验证结论、合并结果和待决事项。",0]],
+"autopilot-stack":[[3,"沿用验证分工","沿用自动推进流程。独立请求由不同负责人并行开发和验证，所有请求均保留给用户决定是否合并。",1],[6,"按实际依赖建分支","只有确实依赖下层请求才基于其分支开发。下层提交变化时更新上层分支，补丁未变可保留原结论。",0],[5,"验证后交接","确认各请求当前版本均通过独立验证和持续集成，逐项交接结论。禁止自动合并，交接后须重新获准才可推送。",0]],
+"session-pickup":[[5,"读取授权记录","从交接说明、当前对话或指定项目记录开始。没有记录时使用版本历史和工作区状态补齐信息。",0],[6,"恢复任务现场","确认分支、工作树、已完成改动、既有决定与待办。对照原计划找出接手点，避免重复已完成的工作。",0],[8,"选择后续流程","判断应继续执行、交付已有建议、复核先前结论还是回顾失败，并将剩余任务交给对应流程。",0],[9,"核验已有成果","对照原始目标检查实际产物，区分继承的工作和本次完成的核验，报告接手位置与结果。",0]],
+"pause-safely":[[3,"确认暂停指令","仅在收到明确暂停要求时进入此流程。用户要求继续执行时，保持当前任务运行。",0],[5,"完成当前最小步骤","完成或撤回正在进行的单步操作，取消嵌套子任务，不开始新工作。记录运行中的进程和合并请求。",0],[7,"保存工作区状态","记录分支、当前提交和待处理改动范围。保留已有修改，只有获授权时才提交指定范围的检查点。",0],[8,"写明恢复入口","记下目标、证据、未决问题、路径和恢复后的首项操作。允许时写入交接文件，否则附在回复中。",0]],
+"multi-phase-plan":[[5,"判断是否需要计划","若仅涉及一两个文件且做法明确，说明无需计划后结束。复杂任务只交付计划，暂不实施。",0],[6,"用原型消除疑问","先通过临时原型解决可实测的问题，只把实验无法决定的产品取舍或偏好交给用户。",0],[7,"列出依赖和分工","按落地顺序列出每个合并请求、独立分支和依赖关系，注明可改文件、目标、可见结果与验证方法。",0],[8,"定义验收标准","逐项安排单元测试、实际操作和性能检查，写明基线与失败阈值。交互变更合并前需用户评审。",0],[9,"交付计划后停止","提供计划路径、各项依赖、需要评审的改动和待验证事项。收到明确执行指令后再实施。",0]],
+"worktree-cleanup":[[3,"盘点本地工作树","运行本地审计脚本，缺少脚本时用 Git 列出工作树，逐个检查已修改、未跟踪和被忽略的文件。",0],[4,"标记受保护目录","保护主工作树、当前目录、锁定项、有未保存工作或仍在使用的目录。用途不明时也保留。",0],[5,"核实授权再移除","逐项列出证据，仅处理明确授权且工作已保存、负责人已结束的路径。移除前再核对状态，禁止强制删除。",0],[6,"重新盘点并报告","再次列出工作树，报告已移除和受保护的路径以及不确定项。磁盘节省量只报告实测值。",0]],
+"opening-a-pr":[[3,"确认交付范围","仅在用户要求合并请求时执行。提交和推送分别遵守用户指令，其他情况完成本地验证后汇报。",0],[5,"核对分支与差异","检查目标分支、实际改动和仓库检查结果，排除无关修改。并发编辑时隔离工作树，保留现有历史。",0],[7,"写明原因和验证","拟定能说明改动的标题，在简短正文中交代原因、变化、范围、必要取舍、影响面和验证结果。",0],[9,"创建并回查请求","优先使用已连接的 GitHub 工具，默认创建草稿。核实链接和目标分支，后续跟进和合并需另行授权。",0]]
+}
+</script>
 <script type="application/json" id="data">
 {"nodes":[
 ["poteto-mode","总调度","调度","network","根据任务目标选择工作流，按需调用技能，并在交付前验证结果。","只读分析当前项目，列出入口文件、核心模块和验证命令。"],
@@ -442,6 +498,7 @@ nav{gap:14px}nav svg{display:none}.brand{gap:5px;font-size:16px}.brand svg{width
 <script>
 const $ = s => document.querySelector(s)
 const shapes = {
+  expand:'M4 9l8-6 8 6M4 15l8 6 8-6',collapse:'M4 3l8 6 8-6M4 21l8-6 8 6',list:'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1',
   network:'M8 5h8M5 8v8m14-8v8M8 19h8 M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2zM16 16h6v6h-6z',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   search:'M17 17l5 5M19 10.8a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0',
@@ -461,7 +518,7 @@ const shapes = {
   chat:'M3 3h18v15H9l-6 4zM7 8h10M7 13h6',
   check:'M4 12l5 5L20 6',play:'M6 3l15 9-15 9z',tool:'M21 4l-5 5-2-2 5-5a6 6 0 0 0-8 7l-9 9 4 4 9-9a6 6 0 0 0 6-9z',
   back:'M20 12H4m7-7-7 7 7 7', home:'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
-  next:'M9 5l7 7-7 7',prev:'M15 5l-7 7 7 7',close:'M6 6l12 12M6 18 18 6',
+  next:'M9 5l7 7-7 7',close:'M6 6l12 12M6 18 18 6',
   minus:'M5 12h14',plus:'M5 12h14M12 5v14',focus:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',
   copy:'M9 9h12v12H9zM15 6V3H3v12h3',external:'M14 3h7v7m0-7-10 10m0-9H4v16h16v-7',
   detail:'M3 3h18v18H3zM9 3v18M13 8h4m-4 5h4',
@@ -495,42 +552,85 @@ const caption=n=>`<span><span class="name">${n.name}</span><span class="key">${s
 const item=(n,sub)=>`<button class="item" data-id="${n.id}" style="${n.style}">${badge(n)}<span><b>${short(n)}</b><small>${sub}</small></span>${icon('next')}</button>`
 const link=(src,text,tip)=>`<a href="${src}" target="_blank" rel="noopener" title="${tip}">${text}</a>`
 const stage=$('#stage'),world=$('#world'),aside=$('aside'),tip=$('#tip')
-let current,related,outgoing,incoming,showIn=false,page=0,slice=0,trail=[],zoom=1,x=0,y=0,base=1
-const other=e=>e.from===current?e.to:e.from
-function select(id,save=true,group=0,index=0){
-  if(save && current && (id!==current.id || group!==slice))trail.push([current.id,slice,page])
-  current=nodes.get(id)||nodes.get(root)
-  page=index
-  slice=group
-  outgoing=edges.filter(e=>e.from===current && (current.id!==root||e.to.type===types[slice]))
-  incoming=edges.filter(e=>e.to===current)
-  related=[...incoming,...outgoing]
-  showIn=!outgoing.length&&!!incoming.length
-  view(false)
-  $('#back').disabled=!trail.length
-  $('#slices').className=current.id===root?'segment':'crumb'
-  $('#slices').innerHTML=current.id===root?types.map((t,i)=>`<button data-slice="${i}" aria-pressed="${i===slice}">${t}<small>${edges.filter(e=>e.from===current&&e.to.type===t).length}</small></button>`).join(''):
-    `<button data-home>总调度</button>${icon('next')}<strong>${current.name}</strong>`
-  details()
-  graph()
-  window.scrollTo(0,0)
+const steps=JSON.parse($('#steps').textContent)
+const paths=new Map(), locations=new Map()
+const tabs=['工作流','任务技能','工程原则']
+function branch(n,key,parent,edge){
+  const b={n,key,parent,edge,children:[],depth:parent?parent.depth+1:0}
+  paths.set(key,b)
+  if(n.id!==root){
+    if(!locations.has(n.id))locations.set(n.id,[])
+    locations.get(n.id).push(b)
+  }
+  const calls=edges.filter(e=>e.from===n && (n.id!==root || e.to.type===key))
+  for(const e of calls){
+    if(ancestors(b).some(p=>p.n===e.to))continue
+    b.children.push(branch(e.to,key+'/'+e.to.id,b,e))
+  }
+  if(steps[n.id]){
+    const group={key:key+'/steps',n,parent:b,depth:b.depth+1,children:[],steps:true}
+    paths.set(group.key,group)
+    b.children.push(group)
+    steps[n.id].forEach((step,i)=>{
+      const child={key:group.key+'/'+i,n,parent:group,depth:b.depth+2,children:[],steps:true,step,i}
+      paths.set(child.key,child)
+      group.children.push(child)
+    })
+  }
+  return b
 }
+function ancestors(b){
+  const list=[]
+  for(;b;b=b.parent)list.unshift(b)
+  return list
+}
+const trees=tabs.map(t=>branch(nodes.get(root),t))
+for(const n of all){
+  if(!locations.has(n.id) && n.id!==root && !edges.some(e=>e.to===n))branch(n,n.id)
+}
+const opened=new Set(['工作流/feature'])
+if(stage.clientWidth>=955)opened.add('工作流/feature/arena')
+const trail=[]
+let tree=trees[0],selected=paths.get('工作流/feature'),showIn=false
+let zoom=1,x=0,y=0,width,height,drag
+const labelOf=b=>b.step?.[1] || (b.steps?'执行步骤':b.n.name)
+const pathText=b=>ancestors(b).map(labelOf).join(' › ')
+const isOpen=b=>!b.parent||opened.has(b.key)
+const isRow=b=>b.depth===1 && b.parent.n.id===root
+const narrow=matchMedia('(max-width:620px)')
+const sizeOf=b=>isRow(b)?(narrow.matches?188:280):b.parent?216:(narrow.matches?126:166)
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v))
 function details(){
-  const n=current, flow=n.type==='工作流'
+  const n=selected.n, flow=!!steps[n.id]
+  const chain=ancestors(selected).filter(b=>!b.steps)
+  const edge=chain.at(-1).edge
+  const options=locations.get(n.id)||[]
+  const places=options.length>1?`<details id="locations" ${options.length<7?'open':''}><summary>出现位置 · ${options.length} 条路径</summary>
+    ${options.map(b=>`<button data-go="${b.key}" aria-current="${selected===b}">${pathText(b)}</button>`).join('')}</details>`:''
+  const sequence=flow?`<h2>执行步骤 <span class="count">${steps[n.id].length}</span></h2><ol class="steps">
+    ${steps[n.id].map(([line,title,desc,parallel],i)=>`<li class="${selected.i===i?'here':''}"><b>${i+1}</b>
+    ${link(n.src+'#L'+line,'L'+line,'查看第 '+line+' 行')}<strong>${title}</strong>${parallel?'<em>可并行</em>':''}<p>${desc}</p></li>`).join('')}</ol>`:''
   aside.innerHTML=`<div class="bar"><span class="row">${icon('detail')}${flow?'工作流':n.type==='工程原则'?'原则':'技能'}详情</span>
     ${link(n.src,'源文件 '+icon('external'),n.src)}</div>
-    <div class="detail"><div class="heading row" style="${n.style}">${badge(n)}
+    <div class="detail">${chain.length>1?`<div class="path">${chain.map(b=>`<button data-go="${b.key}">${b.n.name}</button>`).join('<span>›</span>')}</div>`:''}
+    <div class="heading row" style="${n.style}">${badge(n)}
     <div><h1 class="${n.label.length>17?'wide':''}">${n.label}</h1>
     <span class="tag">${n.name} · ${n.group===n.type?n.type:n.group+'类技能'}</span></div></div>
     <p>${n.desc}</p>
+    ${edge&&edge.kind!=='转'?`<p class="context">${kinds[edge.kind]} · ${edge.why}</p>`:''}
+    ${places}
     <div class="sample"><div class="row"><span>使用示例</span><button class="tiny" id="copy">${icon('copy')}复制</button></div>
     <p><code>${n.prompt.split(' ')[0]}</code> ${n.prompt.slice(n.prompt.indexOf(' ')+1)}</p></div>
+    ${sequence}
     <h2>调用关系</h2><div class="tabs">
-    <button data-dir="out">下游 <span class="count">${outgoing.length}</span></button>
-    <button data-dir="in">上游 <span class="count">${incoming.length}</span></button></div>
+    <button data-dir="out">下游 <span class="count"></span></button>
+    <button data-dir="in">上游 <span class="count"></span></button></div>
     <div id="relations"></div></div>`
+  showIn=!edges.some(e=>e.from===n)&&edges.some(e=>e.to===n)
   relationList()
   aside.scrollTop=0
+  const here=aside.querySelector('.here')
+  if(here)aside.scrollTop=here.getBoundingClientRect().top-aside.getBoundingClientRect().top-90
   $('#copy').onclick=async ev=>{
     const btn=ev.currentTarget
     try{await navigator.clipboard.writeText(n.prompt);btn.innerHTML=icon('check')+'已复制'}
@@ -539,107 +639,254 @@ function details(){
   }
 }
 function relationList(){
-  document.querySelectorAll('[data-dir]').forEach(btn=>btn.setAttribute('aria-pressed',(btn.dataset.dir==='in')===showIn))
-  const list=showIn?incoming:outgoing
-  $('#relations').innerHTML=list.map(e=>`<div class="rel">${item(other(e),kinds[e.kind]+' · '+e.why)}${link(e.from.src+'#L'+e.line,'L'+e.line,e.from.src+' 第 '+e.line+' 行')}</div>`).join('')||
-    `<p class="note">${!related.length?'仓库没有记录该技能与其他节点的明确调用关系。可复制上方示例，在 Codex 中单独使用。':showIn?'没有记录其他节点调用此项。':'没有记录此项直接使用其他节点。'}</p>`
+  const n=selected.n
+  const outgoing=edges.filter(e=>e.from===n && (n.id!==root||e.to.type===tree.key))
+  const incoming=edges.filter(e=>e.to===n)
+  document.querySelectorAll('[data-dir]').forEach(btn=>{
+    const upstream=btn.dataset.dir==='in'
+    btn.setAttribute('aria-pressed',upstream===showIn)
+    btn.querySelector('.count').textContent=(upstream?incoming:outgoing).length
+  })
+  $('#relations').innerHTML=(showIn?incoming:outgoing).map(e=>`<div class="rel">${item(showIn?e.from:e.to,kinds[e.kind]+' · '+e.why)}${link(e.from.src+'#L'+e.line,'L'+e.line,e.from.src+' 第 '+e.line+' 行')}</div>`).join('')||'<p class="note">没有记录此方向的调用关系。</p>'
+}
+function nodeHTML(b){
+  const {n,key,step}=b
+  const row=isRow(b)
+  const index=row?tree.children.indexOf(b)+1:b.i+1
+  const name=labelOf(b)
+  const symbol=row||step?`<span class="icon">${String(index).padStart(2,'0')}</span>`:b.steps?`<span class="icon">${icon('list')}</span>`:badge(n)
+  const sub=step?(step[3]?'并行分工':'顺序执行')+' · L'+step[0]:b.steps?b.children.length+' 步'+(b.children.some(c=>c.step[3])?' · 含并行分工':''):short(n)
+  const toggle=b.parent&&b.children.length?`<button class="toggle" data-toggle="${key}" aria-label="${isOpen(b)?'折叠':'展开'}${name}" aria-expanded="${isOpen(b)}">${icon(isOpen(b)?'minus':'plus')}</button>`:''
+  const style=b.steps?'--tone:#aa6906;--soft:#fff2d9':n.style
+  return `<div class="node ${b===tree?'hub':''} ${row?'row-node':''} ${b.steps?'step':''} ${b===selected?'selected':b.active?'onpath':''}" style="left:${b.x}px;top:${b.y}px;width:${sizeOf(b)}px;${style}">
+    <button class="pick" data-go="${key}" aria-current="${selected===b}" aria-label="${name} · ${sub}">${symbol}<span><span class="name">${name}</span><span class="key">${sub}</span></span></button>${toggle}</div>`
 }
 function graph(){
   tip.hidden=true
-  const mobile=matchMedia('(max-width:600px)').matches
-  const limit=mobile?8:10
-  const pages=Math.max(1,Math.ceil(related.length/limit))
-  page=Math.min(page,pages-1)
-  const visible=related.slice(page*limit,(page+1)*limit)
-  const w=mobile?390:940,h=mobile?420:570,cx=w/2,cy=h/2
-  world.style.width=w+'px'
-  world.style.height=h+'px'
-  world.style.left='50%'
-  world.style.top='50%'
-  const box=(n,px,py,cls,i)=>`<button class="node ${cls} ${short(n).length>(mobile?20:21)?'long':''}" style="left:${px}px;top:${py}px;${n.style}" ${cls==='center'?'aria-current="true" aria-label="查看'+n.name+'详情"':'data-id="'+n.id+'" data-index="'+i+'"'}>${badge(n)}${caption(n)}</button>`
-  let cards=box(current,cx,cy,'center'),wires=''
-  const split=Math.ceil(visible.length/2)
-  visible.forEach((e,i)=>{
-    const n=other(e),left=i<split,side=left?-1:1
-    const count=left?split:visible.length-split
-    const j=left?i:i-split
-    let px,py,ax,ay,bx,by,c1,c2
-    if(mobile){
-      const row=Math.floor(j/2)
-      px=count%2&&j===count-1?cx:cx+(j%2?96:-96)
-      py=cy+side*((count<=2?134:85)+row*77)
-      ax=cx+(px-cx)*.32;ay=cy+side*35
-      bx=px;by=py-side*32
-      if(row===1){
-        ax=cx+(px-cx)*.04
-        c1=[ax,by-side*15];c2=[ax,by-side*14]
-      }else{
-        c1=[ax,ay+side*20];c2=[bx,by-side*15]
+  $('#slices').innerHTML=trees.map(t=>`<button data-go="${t.key}" aria-pressed="${t===tree}">${t.key}<small>${t.children.length}</small></button>`).join('')
+  $('#back').disabled=!trail.length
+  const visible=[],active=new Set(ancestors(selected))
+  const pitch=clamp((stage.clientHeight-36)/defaultZoom()/tree.children.length,narrow.matches?40:30,44)
+  world.style.setProperty('--pitch',pitch+'px')
+  let cursor=0,rowY=pitch/2
+  width=0
+  function layout(b){
+    b.active=active.has(b)
+    b.x=b.parent?b.parent.x+sizeOf(b.parent)+(narrow.matches?48:58):0
+    width=Math.max(width,b.x+sizeOf(b))
+    visible.push(b)
+    if(isRow(b)){
+      b.y=rowY
+      if(isOpen(b)){
+        b.y=Math.max(rowY,cursor)
+        const start=visible.length
+        for(const child of b.children)layout(child)
+        const center=(b.children[0].y+b.children.at(-1).y)/2
+        const shift=Math.max(0,b.y-center)
+        for(let i=start;i<visible.length;i++)visible[i].y+=shift
+        cursor+=shift+8
       }
+      rowY=b.y+pitch
+    }else if(isOpen(b)&&b.children.length){
+      for(const child of b.children)layout(child)
+      b.y=(b.children[0].y+b.children.at(-1).y)/2
+      if(b.parent)cursor+=8
     }else{
-      const offset=(j-(count-1)/2)*Math.min(137,460/Math.max(1,count-1))
-      px=cx+side*(342-53*Math.pow(offset/230,2));py=cy+offset
-      ax=cx+side*111;ay=cy+offset*.1
-      bx=px-side*119;by=py
-      c1=[ax+(bx-ax)*.46,ay];c2=[ax+(bx-ax)*.45,by]
+      b.y=cursor+32
+      cursor+=64
     }
-    const incomingEdge=e.to===current
-    const pts=[[ax,ay],c1,c2,[bx,by]]
-    if(incomingEdge)pts.reverse()
-    const color=n.tone
-    wires+=`<defs><marker id="m${i}" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto"><path d="M0 0L6 3.5 0 7Z" fill="${color}" stroke="none"/></marker></defs>
-      <path id="wire${i}" d="M${pts[0]} C${pts[1]} ${pts[2]} ${pts[3]}" stroke="${color}" stroke-opacity=".65" stroke-width="1.75" ${e.kind==='直'?'':'stroke-dasharray="6 5"'} marker-end="url(#m${i})"/>`
-    cards+=box(n,px,py,left?'left':'right',i)
-  })
-  world.innerHTML='<svg aria-hidden="true">'+wires+'</svg>'+cards
-  $('.center').onclick=()=>{aside.scrollIntoView({block:'start'});aside.scrollTop=0}
-  world.querySelectorAll('[data-index]').forEach(el=>{
-    const i=el.dataset.index,e=visible[i]
-    const message=e.from.name+' → '+e.to.name+' · '+kinds[e.kind]+' · '+e.why
-    el.setAttribute('aria-description',message)
-    function show(){
-      $('#wire'+i).style.strokeOpacity=1
-      if(mobile)return
-      tip.textContent=message
-      tip.hidden=false
-      const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect()
-      tip.style.left=Math.max(5,Math.min(r.left-s.left+r.width/2-tip.offsetWidth/2,s.width-tip.offsetWidth-5))+'px'
-      tip.style.top=(r.top-s.top>tip.offsetHeight+65?r.top-s.top-tip.offsetHeight-8:r.bottom-s.top+8)+'px'
+  }
+  layout(tree)
+  height=Math.max(cursor,rowY-pitch/2,68)
+  const wire=[]
+  for(const b of visible){
+    if(!isOpen(b)||!b.children.length)continue
+    const first=b.children[0],last=b.children.at(-1)
+    const start=b.x+sizeOf(b),joint=first.x-26
+    wire.push(`<path class="wire ${b.steps?'sequence':''}" d="M${joint} ${Math.min(first.y,b.y)}V${Math.max(last.y,b.y)}"/>`)
+    if(b===tree)wire.push(`<path id="stem" class="wire" d="M${start} 0H${joint}"/>`)
+    else wire.push(`<path class="wire ${b.steps?'sequence':''} ${b.active?'track':''}" d="M${start} ${b.y}H${joint}"/>`)
+    for(const c of b.children){
+      const kind=c.steps?'sequence':c.edge.kind==='当'?'conditional':''
+      if(c.active&&b!==tree)wire.push(`<path class="wire track" d="M${joint} ${b.y}V${c.y}"/>`)
+      wire.push(`<path class="wire ${kind} ${c.active?'active':''}" d="M${joint} ${c.y}H${c.x}"/>`)
     }
-    function hide(){tip.hidden=true;$('#wire'+i)?.style.removeProperty('stroke-opacity')}
-    el.onmouseenter=el.onfocus=show
-    el.onmouseleave=el.onblur=hide
-  })
-  $('#pager').innerHTML=pages===1?'':`<button data-page="-1" aria-label="上一页" ${page?'':'disabled'}>${icon('prev')}</button>${page+1} / ${pages}<button data-page="1" aria-label="下一页" ${page+1===pages?'disabled':''}>${icon('next')}</button>`
-  const dashed=[...new Set(visible.filter(e=>e.kind!=='直').map(e=>kinds[e.kind]))]
-  $('.legend').hidden=!visible.length
-  $('.legend').innerHTML='<span><i></i>直接调用</span><span><i></i>'+(dashed.length===1?dashed[0]:dashed.length?'其他关系':'按条件调用')+'</span>'
-  base=Math.min((stage.clientWidth-(mobile?8:22))/w,(stage.clientHeight-(mobile?155:146))/h,mobile?1.2:1.38)
-  reset()
+  }
+  world.style.width=width+'px'
+  world.style.height=height+'px'
+  world.innerHTML='<svg aria-hidden="true">'+wire.join('')+'</svg>'+visible.map(nodeHTML).join('')
+  $('#expand').disabled=!visible.some(b=>b.children.length&&!isOpen(b))
+  $('#collapse').disabled=!visible.some(b=>b.parent&&b.children.length&&isOpen(b))
 }
 function transform(){
-  world.style.transform=`translate(${x}px,${y}px) scale(${zoom*base}) translate(-50%,-50%)`
+  tip.hidden=true
+  const w=stage.clientWidth,h=stage.clientHeight
+  x=clamp(x,Math.min(32,w-width*zoom-32),Math.max(32,(w-width*zoom)/2))
+  y=clamp(y,Math.min(18,h-height*zoom-18),Math.max(18,(h-height*zoom)/2))
+  world.style.transform=`translate(${x}px,${y}px) scale(${zoom})`
+  const first=tree.children[0],last=tree.children.at(-1)
+  if(first){
+    const anchor=clamp((h/2-y)/zoom,first.y,last.y)
+    $('.hub').style.top=anchor+'px'
+    $('#stem').setAttribute('transform','translate(0 '+anchor+')')
+  }
   $('.ratio').textContent=Math.round(zoom*100)+'%'
-  $('#minus').disabled=zoom<=.6
+  $('#minus').disabled=zoom<=.025
   $('#plus').disabled=zoom>=2
 }
-function reset(){zoom=1;x=0;y=0;transform()}
-$('#minus').onclick=()=>{zoom=Math.max(.6,zoom-.2);transform()}
-$('#plus').onclick=()=>{zoom=Math.min(2,zoom+.2);transform()}
-$('#fit').onclick=$('.ratio').onclick=reset
-let drag
-stage.onpointerdown=e=>{
-  if(e.target.closest('button')||e.button!==0)return
-  drag=[e.clientX-x,e.clientY-y]
-  stage.setPointerCapture(e.pointerId)
-  stage.classList.add('drag')
+function defaultZoom(){
+  const w=stage.clientWidth
+  if(narrow.matches)return clamp((w-42)/362,.76,1)
+  const target=w>=955?1052:778
+  return clamp(Math.min((w-48)/target,(stage.clientHeight-36)/660),.73,1.1)
 }
-stage.onpointermove=e=>{
-  if(!drag)return
-  x=e.clientX-drag[0];y=e.clientY-drag[1]
+function startView(){
+  zoom=defaultZoom()
+  x=Math.max(24,(stage.clientWidth-width*zoom)/2)
+  y=Math.max(16,(stage.clientHeight-height*zoom)/2)
   transform()
 }
-stage.onlostpointercapture=()=>{drag=null;stage.classList.remove('drag')}
+function scaleTo(value,cx=stage.clientWidth/2,cy=stage.clientHeight/2){
+  const z=clamp(value,.025,2)
+  x=cx+(x-cx)*z/zoom
+  y=cy+(y-cy)*z/zoom
+  zoom=z
+  transform()
+}
+function reveal(b,center=false){
+  if(!b.parent){startView();return}
+  const w=stage.clientWidth,h=stage.clientHeight
+  const l=x+b.x*zoom,r=l+sizeOf(b)*zoom,mid=y+b.y*zoom
+  if(r>w-28)x-=r-w+28
+  else if(l<20)x+=20-l
+  if(center||mid<42||mid>h-42)y=h/2-b.y*zoom
+  transform()
+}
+function showChildren(b){
+  const child=b.children[0]
+  const right=(child.x+sizeOf(child))*zoom
+  x=Math.min(x,stage.clientWidth-24-right)
+  const top=Math.min(b.y,child.y)*zoom-36
+  const bottom=Math.max(b.y,b.children.at(-1).y)*zoom+36
+  if(bottom-top<=stage.clientHeight)y=clamp(y,-top,stage.clientHeight-bottom)
+  else if(y+child.y*zoom>stage.clientHeight-38)y=stage.clientHeight/3-child.y*zoom
+  transform()
+}
+function go(b,{locate=false,expand=false}={}){
+  const chain=ancestors(b)
+  if(selected!==b)trail.push({selected,x,y,zoom,opened:new Set(opened)})
+  const changed=tree!==chain[0]
+  tree=chain[0]
+  selected=b
+  chain.slice(1,-1).forEach(p=>opened.add(p.key))
+  if(expand&&b.children.length)opened.add(b.key)
+  view(false)
+  graph()
+  if(changed||zoom<.55)startView()
+  reveal(b,locate)
+  if(expand&&!locate&&b.parent&&b.children.length)showChildren(b)
+  details()
+  window.scrollTo(0,0)
+}
+function locate(id){
+  if(id===root){go(tree.n.id===root?tree:trees[0]);return}
+  const places=locations.get(id)
+  const owner=ancestors(selected).filter(p=>!p.steps).at(-1)
+  const b=places.find(p=>p.parent===owner)||places.find(p=>p===owner.parent)||
+    places.find(p=>ancestors(p)[0]===tree)||places[0]
+  go(b,{locate:true,expand:true})
+  if($('#locations'))$('#locations').open=true
+}
+function toggle(b){
+  const anchor=y+b.y*zoom
+  if(isOpen(b)){
+    opened.delete(b.key)
+    if(ancestors(selected).includes(b))selected=b
+  }else{
+    opened.add(b.key)
+    selected=b
+  }
+  graph()
+  y=anchor-b.y*zoom
+  reveal(b)
+  if(isOpen(b))showChildren(b)
+  details()
+  world.querySelector(`[data-toggle="${b.key}"]`)?.focus({preventScroll:true})
+}
+$('#expand').onclick=()=>{
+  for(const b of paths.values())if(b.parent&&b.children.length&&ancestors(b)[0]===tree)opened.add(b.key)
+  const anchor=y+selected.y*zoom
+  graph()
+  if(selected===tree)startView()
+  else{y=anchor-selected.y*zoom;reveal(selected)}
+}
+$('#collapse').onclick=()=>{
+  for(const b of paths.values())if(ancestors(b)[0]===tree)opened.delete(b.key)
+  selected=tree
+  graph()
+  startView()
+  details()
+}
+$('#minus').onclick=()=>scaleTo(zoom/1.2)
+$('#plus').onclick=()=>scaleTo(zoom*1.2)
+$('.ratio').onclick=()=>{scaleTo(1);if(selected.parent)reveal(selected,true)}
+$('#fit').onclick=()=>{
+  zoom=Math.min(1.3,(stage.clientWidth-48)/width,(stage.clientHeight-40)/height)
+  x=(stage.clientWidth-width*zoom)/2
+  y=(stage.clientHeight-height*zoom)/2
+  transform()
+}
+stage.addEventListener('wheel',e=>{
+  e.preventDefault()
+  if(e.ctrlKey||e.metaKey){
+    const r=stage.getBoundingClientRect()
+    scaleTo(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)
+  }else{
+    const k=e.deltaMode===1?18:1
+    x-=(e.deltaX+(e.shiftKey?e.deltaY:0))*k
+    if(!e.shiftKey)y-=e.deltaY*k
+    transform()
+  }
+},{passive:false})
+stage.addEventListener('touchmove',e=>{
+  if(e.cancelable)e.preventDefault()
+},{passive:false})
+stage.onpointerdown=e=>{
+  if(e.button!==0||e.target.closest('button')&&e.pointerType==='mouse')return
+  drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y}
+}
+stage.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId||!(e.buttons&1))return
+  const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy
+  if(!stage.hasPointerCapture(e.pointerId)&&Math.hypot(dx,dy)<5)return
+  stage.setPointerCapture(e.pointerId)
+  stage.classList.add('drag')
+  x=drag.x+dx;y=drag.y+dy
+  transform()
+}
+stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
+  if(e.type==='lostpointercapture'&&e.target!==stage)return
+  drag=null
+  stage.classList.remove('drag')
+}
+world.onpointerover=e=>{
+  const btn=e.target.closest('.pick')
+  if(!btn||drag||e.pointerType==='touch')return
+  const b=paths.get(btn.dataset.go)
+  tip.textContent=b.step?.[2]||(b.steps?'按编号查看步骤与分工':b.edge?kinds[b.edge.kind]+' · '+b.edge.why:b.n.desc)
+  tip.hidden=false
+  const r=btn.getBoundingClientRect(),s=stage.getBoundingClientRect()
+  tip.style.left=clamp(r.left-s.left,5,s.width-tip.offsetWidth-5)+'px'
+  tip.style.top=(r.top-s.top>tip.offsetHeight+10?r.top-s.top-tip.offsetHeight-7:r.bottom-s.top+7)+'px'
+}
+world.onpointerout=()=>{tip.hidden=true}
+world.onfocusin=e=>{
+  if(e.target.matches(':focus-visible')){
+    const b=paths.get(e.target.dataset.go||e.target.dataset.toggle)
+    if(b?.parent)reveal(b)
+  }
+}
+stage.onscroll=()=>{stage.scrollLeft=stage.scrollTop=0}
 function view(list){
   $('main').hidden=list
   $('#directory').hidden=!list
@@ -658,7 +905,7 @@ function search(){
   const q=$('input').value.trim().toLowerCase().replace(/^\$/,'')
   const matches=all.filter(n=>[n.label,n.name,n.type,n.group,n.desc].some(v=>v.toLowerCase().includes(q)))
   if(q)matches.sort((a,b)=>Number(b.id===q||b.name===q)-Number(a.id===q||a.name===q))
-  $('#results').innerHTML=matches.map(n=>item(n,n.name+' · '+n.type)).join('')||'<p class="note">没有匹配项。试试「架构」或「teach」。</p>'
+  $('#results').innerHTML=matches.map(n=>item(n,n.name+' · '+n.type+((locations.get(n.id)?.length||0)>1?' · '+locations.get(n.id).length+' 条路径':''))).join('')||'<p class="note">没有匹配项。试试「架构」或「teach」。</p>'
   $('#results').scrollTop=0
 }
 $('.search').onclick=()=>{$('input').value='';search();$('#lookup').showModal();$('input').focus()}
@@ -666,23 +913,40 @@ $('input').oninput=search
 $('input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#results button')?.click()}
 $('#help').onclick=()=>$('#manual').showModal()
 document.onkeydown=e=>{if(e.key==='/'&&!$('dialog[open]')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('.search').click()}}
-$('#back').onclick=()=>{const [id,group,index]=trail.pop();select(id,false,group,index)}
-$('#mapTab').onclick=()=>{view(false);graph()}
+$('#back').onclick=()=>{
+  const state=trail.pop()
+  opened.clear()
+  state.opened.forEach(key=>opened.add(key))
+  selected=state.selected
+  tree=ancestors(selected)[0]
+  graph()
+  x=state.x;y=state.y;zoom=state.zoom
+  transform()
+  details()
+}
+$('#mapTab').onclick=()=>{view(false);graph();transform()}
 $('#listTab').onclick=()=>directory('全部')
 document.addEventListener('click',event=>{
   const btn=event.target.closest('button')
   if(!btn)return
   const d=btn.dataset
   if('close' in d || d.id)btn.closest('dialog')?.close()
-  if(d.id)select(d.id)
-  if('home' in d)select(root)
-  if(d.slice)select(root,true,+d.slice)
-  if(d.page){page+=Number(d.page);graph()}
+  if(d.id)locate(d.id)
+  if('home' in d)go(trees[0])
+  if(d.toggle)toggle(paths.get(d.toggle))
+  if(d.go){
+    const b=paths.get(d.go)
+    go(b,{locate:!!btn.closest('aside'),expand:!!btn.closest('#world')})
+    if(btn.closest('#locations')&&$('#locations'))$('#locations').open=true
+  }
   if(d.dir){showIn=d.dir==='in';relationList()}
   if(d.filter)directory(d.filter)
 })
-window.onresize=()=>{if(!$('main').hidden)graph()}
-select(root,false)
+window.onresize=()=>{if(!$('main').hidden){graph();reveal(selected)}}
+view(false)
+graph()
+details()
+startView()
 </script>
 </body>
 </html>
