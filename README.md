@@ -7,7 +7,7 @@
 - [Codex 使用指南](./docs/harness/codex.md) 介绍技能调用、子 Agent 和验证方法。
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
-- [62 个技能](./skills/) 包括 38 个任务技能和 24 条工程原则。
+- [63 个技能](./skills/) 包括 39 个任务技能和 24 条工程原则。
 - [角色定义](./agents/) 包括[任务执行](./agents/poteto-agent.toml)、[注释审查](./agents/comment-sicko.toml)、[私人秘书](./agents/secretary.toml)和[私人老师](./agents/teacher.toml)。
 - [使用指南](./docs/guide/README.md) 提供常见开发任务的调用示例。
 
@@ -24,6 +24,8 @@
 ## 工作流
 
 在目标项目中输入 `$poteto-mode 只读分析登录流程，列出入口和验证命令` 即可试用。日常任务默认完成本地验证，按需提交、推送或创建 PR。
+
+需求还不明确时，可直接输入 `$requirements-analysis 我想让读者下次打开文档时继续阅读`。先分轮访谈，确认共识后再用 Reframe 深化。默认在对话中交付需求说明和验收标准，完成后停止。需要保存时请明确指定。
 
 <details>
 <summary>展开工作流列表</summary>
@@ -63,6 +65,7 @@
 | skill | use it when |
 |---|---|
 | [`$poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
+| [`$requirements-analysis`](./skills/requirements-analysis/SKILL.md) | 仅手动调用。用 Matt Pocock 的 Grill Me 访谈和项目已有的 Reframe 整理开发需求。 |
 | [`$poteto-help`](./skills/poteto-help/SKILL.md) | you're new to pstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `$poteto-help`. |
 | [`$in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `$in-your-own-words`. |
 | [`$sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `$sharpen`. |
