@@ -75,7 +75,7 @@ def check(root_links=False):
             errors.append(f"{rel}: missing description")
 
 
-    for name in ("poteto-agent", "comment-sicko"):
+    for name in ("poteto-agent", "comment-sicko", "secretary", "teacher"):
         agent = ROOT / "agents" / name
         role = agent.with_suffix(".toml")
         try:

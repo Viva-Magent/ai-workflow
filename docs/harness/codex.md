@@ -12,7 +12,9 @@
 
 ## 子 Agent
 
-[poteto-agent](../../agents/poteto-agent.toml) 负责单项任务。[comment-sicko](../../agents/comment-sicko.toml) 会修改范围内的代码注释，只读审查时不调用。两个角色都沿用 Codex 默认模型和推理设置。缺少独立审查时标明验证范围。
+[poteto-agent](../../agents/poteto-agent.toml) 负责单项任务。[comment-sicko](../../agents/comment-sicko.toml) 会修改范围内的代码注释，只读审查时不调用。所有角色沿用 Codex 默认模型和推理设置。缺少独立审查时标明验证范围。
+
+直接使用 `$secretary 整理收件箱` 或 `$teacher 整理当前对话`，无需先调用总调度。两者使用[独立的本机资料目录](./personal-memory.md)。只有整理本次对话的老师需要继承聊天历史。已发送到主对话的附件仍占用上下文。要减少占用，请将文件放入本机 `secretary/inbox` 后调用秘书。
 
 用户角色位于 `$CODEX_HOME/agents`，默认是 `~/.codex/agents`。项目级角色位于 `.codex/agents`。项目技能放在 `.agents/skills`，用户技能放在 `~/.agents/skills`。
 

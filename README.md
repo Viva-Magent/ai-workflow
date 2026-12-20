@@ -7,8 +7,8 @@
 - [Codex 使用指南](./docs/harness/codex.md) 介绍技能调用、子 Agent 和验证方法。
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
-- [60 个技能](./skills/) 包括 36 个任务技能和 24 条工程原则。
-- [角色定义](./agents/) 使用 Codex TOML 文件，包括[任务执行](./agents/poteto-agent.toml)和[注释审查](./agents/comment-sicko.toml)两个角色。
+- [62 个技能](./skills/) 包括 38 个任务技能和 24 条工程原则。
+- [角色定义](./agents/) 包括[任务执行](./agents/poteto-agent.toml)、[注释审查](./agents/comment-sicko.toml)、[私人秘书](./agents/secretary.toml)和[私人老师](./agents/teacher.toml)。
 - [使用指南](./docs/guide/README.md) 提供常见开发任务的调用示例。
 
 ## 交给 agent 安装
@@ -70,6 +70,8 @@
 | [`$how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
 | [`$why`](./skills/why/SKILL.md) | you want to know why something was built this way. answers from the record, not the code: the commits and pr discussions that introduced it and each later change, and other sources when that trail is thin. cites what the authors wrote, marks its own inferences, and says what the record does not answer. |
 | [`$recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
+| [`$secretary`](./skills/secretary/SKILL.md) | 在任意项目收录和查询本机个人事务。例：`$secretary 我的保险什么时候过期？` |
+| [`$teacher`](./skills/teacher/SKILL.md) | 将当前对话或指定知识整理为本机笔记。例：`$teacher 整理刚才的排查过程` |
 | [`$ketchup`](./skills/ketchup/SKILL.md) | you want what changed in this chat since your last message, in plain words and small visuals, with every item waiting on you listed and decidable from the reply alone, even when that makes the reply long. |
 | [`$ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `$ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
 | [`$blast-radius`](./skills/blast-radius/SKILL.md) | you have a small-looking change and want to know what else it could break, with the one fact it's safe because of proven by running code, not asserted. |
