@@ -88,4 +88,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Track multi-step work with the available plan tool or a short progress update. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to the **figure-it-out** skill.
 
+Use [Authoring a skill](./playbooks/authoring-a-skill.md) to create, edit, or import a skill, including adopting part of an external skill. For read-only advice on adoption, use Investigation and consult only the [admission criteria](./playbooks/authoring-a-skill.md#admission).
+
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup, Opening a PR.
