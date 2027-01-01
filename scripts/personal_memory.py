@@ -1,7 +1,7 @@
 """Local Markdown storage for the secretary and teacher agents. Python 3.11+."""
 
 import argparse
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 import os
@@ -13,7 +13,12 @@ import tomllib
 from uuid import uuid4
 
 
-FOLDERS = {"secretary": "records", "teacher": "knowledge"}
+TEACHER_FOLDERS = {
+    "knowledge": "knowledge", "mission": "missions", "learning": "learning-records",
+    "preference": "preferences", "lesson": "lessons", "reference": "reference",
+}
+RESULTS = ("missed", "assisted", "reported", "independent", "transfer")
+REVIEW_DAYS = (1, 3, 7, 14, 30)
 DEFAULT_LIMIT_MIB = 20
 
 
@@ -62,6 +67,94 @@ def records(folder):
     for path in sorted(folder.iterdir(), reverse=True):
         if path.suffix == ".md" and not path.is_symlink() and path.is_file():
             yield path, path.read_text("utf-8")
+
+
+def review_schedule(today, result, previous):
+    interval = REVIEW_DAYS[0]
+    if result in ("independent", "transfer") and previous:
+        due = date.fromisoformat(previous["due"])
+        if today < due:
+            return previous["interval"], due.isoformat()
+        step = REVIEW_DAYS.index(previous["interval"])
+        interval = REVIEW_DAYS[min(step + 1, len(REVIEW_DAYS) - 1)]
+    return interval, (today + timedelta(days=interval)).isoformat()
+
+
+def teacher_entries(folder, topic, *, history=False, terms=()):
+    """Filter versions by lineage, even when an update no longer matches the search."""
+    entries = []
+    replaced = set()
+    for path, text in records(folder):
+        header, _, body = text.partition("\n---\n")
+        meta = {}
+        for line in header.split("\n")[1:]:
+            field, _, value = line.partition(": ")
+            meta[field] = json.loads(value)
+        if meta.get("id") != path.stem:
+            raise ValueError(f"Invalid teacher record: {path.name}")
+        if topic and meta.get("topic", "").casefold() != topic.casefold():
+            continue
+        replaced.add(meta.get("previous"))
+        if terms:
+            searchable = (meta.get("topic", "") + "\n" + body).casefold()
+            if not all(term.casefold() in searchable for term in terms):
+                continue
+        if meta.get("html"):
+            path = path.with_suffix(".html")
+        entries.append(dict(meta, path=str(path)))
+    return [entry for entry in entries if history or entry["id"] not in replaced]
+
+
+def teacher_fields(folder, args, today):
+    kind = args.kind
+    if kind not in ("knowledge", "preference") and not args.topic:
+        raise ValueError(f"--topic is required for {kind}")
+    if kind == "learning":
+        if not args.result:
+            raise ValueError("Learning evidence requires --result")
+        if not args.once:
+            missions = teacher_entries(folder.parent / TEACHER_FOLDERS["mission"], args.topic)
+            if len(missions) != 1 or missions[0].get("tracking") != "on":
+                raise ValueError("Continuous recording is not enabled for this topic")
+    elif args.result or args.once:
+        raise ValueError("--result and --once are only for learning")
+    if args.tracking and kind != "mission":
+        raise ValueError("--tracking is only for missions")
+    if args.html and kind not in ("lesson", "reference"):
+        raise ValueError("--html is only for lessons and references")
+    if kind == "knowledge":
+        return {}
+
+    current = teacher_entries(folder, args.topic)
+    if kind == "learning":
+        current = [e for e in current if e["title"].casefold() == args.title.strip().casefold()]
+    previous = next((e for e in current if e["id"] == args.previous), None)
+    if args.previous and not previous:
+        raise ValueError("Expected the current version for this topic and learning item")
+    if kind in ("preference", "mission", "learning") and current and not previous:
+        raise ValueError("Update the current record with --previous")
+
+    fields = dict(kind=kind)
+    if args.topic:
+        fields["topic"] = args.topic
+    if kind == "mission":
+        fields["tracking"] = args.tracking or (previous or {}).get("tracking", "off")
+    if kind == "learning":
+        interval, due = review_schedule(today, args.result, previous)
+        fields.update(result=args.result, interval=interval, due=due)
+    if args.html:
+        fields["html"] = True
+    return fields
+
+
+def teacher_find(folder, args):
+    entries = teacher_entries(folder, args.topic, history=args.history, terms=args.terms)
+    if args.action == "due":
+        today = date.today().isoformat()
+        entries = [e for e in entries if e["due"] <= today]
+        entries.sort(key=lambda e: (RESULTS.index(e["result"]), e["due"]))
+    for entry in entries:
+        emit(**entry)
 
 
 def fingerprint(path, limit):
@@ -116,6 +209,8 @@ def save(root, folder, args):
     key = now.strftime("%Y%m%dT%H%M%S-") + uuid4().hex[:12]
     meta = dict(id=key, title=title, recorded=now.isoformat(timespec="seconds"),
                 source=args.source, previous=args.previous)
+    if args.role == "teacher":
+        meta.update(teacher_fields(folder, args, now.date()))
     copy = None
     if args.file:
         original = args.file.absolute()
@@ -136,20 +231,34 @@ def save(root, folder, args):
     header = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}"
                        for k, v in meta.items() if v is not None)
     path = folder / f"{key}.md"
+    artifact = path
+    if meta.get("html"):
+        if not body.lower().startswith("<!doctype html>"):
+            raise ValueError("Provide a complete HTML document starting with <!doctype html>")
+        artifact = path.with_suffix(".html")
+        html = body.encode()
+        publish(artifact, html)
+        if artifact.read_bytes() != html:
+            raise ValueError("HTML verification failed")
+        body = f"[{title}]({artifact.name})"
     content = f"---\n{header}\n---\n\n# {title}\n\n{body}\n".encode()
     publish(path, content)
     if path.read_bytes() != content:
         raise ValueError("Record verification failed")
-    emit(id=key, path=str(path), copy=str(copy) if copy else None)
+    if "kind" in meta:
+        emit(**meta, path=str(artifact))
+    else:
+        emit(id=key, path=str(path), copy=str(copy) if copy else None)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     roles = parser.add_subparsers(dest="role", required=True)
     roles.add_parser("init")
-    for role in FOLDERS:
+    for role in ("secretary", "teacher"):
         commands = roles.add_parser(role).add_subparsers(dest="action", required=True)
-        commands.add_parser("find").add_argument("terms", nargs="*")
+        find = commands.add_parser("find")
+        find.add_argument("terms", nargs="*")
         new = commands.add_parser("save")
         new.add_argument("title")
         new.add_argument("--source")
@@ -158,13 +267,34 @@ def main():
         if role == "secretary":
             commands.add_parser("inbox")
             new.add_argument("--file", type=Path)
+        else:
+            for command in (find, new):
+                command.add_argument("--kind", choices=TEACHER_FOLDERS, default="knowledge")
+                command.add_argument("--topic", type=str.strip)
+            find.add_argument("--history", action="store_true")
+            new.add_argument("--tracking", choices=("on", "off"))
+            new.add_argument("--once", action="store_true",
+                             help="User explicitly requested this one learning record")
+            new.add_argument("--result", choices=RESULTS)
+            new.add_argument("--html", action="store_true")
+            due = commands.add_parser("due")
+            due.add_argument("--topic", type=str.strip)
+            due.set_defaults(kind="learning", history=False, terms=[])
     args = parser.parse_args()
     root = memory_root(sys.platform, Path.home(), os.environ).resolve()
     if args.role == "init":
         init(root)
         emit(root=str(root))
         return
-    folder = root / args.role / FOLDERS[args.role]
+    if args.role == "teacher":
+        if args.topic == "" or (args.topic and args.kind in ("knowledge", "preference")):
+            parser.error("Specify a nonempty topic for mission, learning, lesson or reference")
+        folder = root / "teacher" / TEACHER_FOLDERS[args.kind]
+        if args.action != "save" and args.kind != "knowledge":
+            teacher_find(folder, args)
+            return
+    else:
+        folder = root / "secretary/records"
     if args.action == "save":
         save(root, folder, args)
     elif args.action == "inbox":

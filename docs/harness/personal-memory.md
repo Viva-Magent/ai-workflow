@@ -48,3 +48,43 @@ python3 -X utf8 "$workflow/scripts/personal_memory.py" teacher find 协程
 秘书记录在 `secretary/records`，老师笔记在 `teacher/knowledge`。本机 `config.toml` 的 `copy_limit_mib` 默认 20，设为 0 表示只留引用。小文件按内容摘要存入 `secretary/attachments`。大文件保留路径，按路径、大小和修改时间识别变化。仅在原件位置稳定时依赖引用。
 
 命令按行输出 JSON。保存后核实返回的 `path` 和所需关键字段，附件副本看 `copy`。任何失败都不能声称成功。只向主对话返回所需结论、出处或错误摘要，禁止转发原始工具输出。
+
+## 老师的教学档案
+
+老师继续用 `memory teacher find` 和 `memory teacher save`。不带 `--kind` 时只查、存原有知识笔记，保留所有版本。其他类别按需创建，彼此独立。每次保存都要传 `--source` 和标准输入正文。
+
+| `--kind` | `teacher/` 下的目录 | 范围与更新 |
+|---|---|---|
+| `mission` | `missions/` | 一个主题一份目标。只有明确要求持续记录或停用时才传 `--tracking on` 或 `--tracking off`。新建默认关闭，改目标时省略该参数可保留原设置。 |
+| `learning` | `learning-records/` | 一个主题下一个知识点一条版本链。标题保持稳定。每次提供本次表现 `--result`。 |
+| `preference` | `preferences/` | 全局一份教学偏好，不传主题。 |
+| `lesson` | `lessons/` | 用于按需制作的课程。 |
+| `reference` | `reference/` | 用于速查表、术语表等。 |
+
+表中除偏好外，保存时都要传 `--topic`。主题是标签，不能指定路径。查询按主题精确匹配，忽略大小写。延续已有主题时沿用原名称，范围不明时先列目标辨认。新类别的 `find` 默认只返回当前版本，用 `--history` 查旧版。更新前读当前正文，保留有效内容，传 `--previous 当前ID`。遇到版本冲突重新核对，不能用旧授权覆盖新设置。
+
+以“Java 并发”为例，按需要选择命令。查询结果中的 `tracking` 只适用于对应主题的学习进度。
+
+```sh
+memory teacher find --kind preference
+memory teacher find --kind mission --topic "Java 并发"
+memory teacher find --kind learning --topic "Java 并发"
+memory teacher due --topic "Java 并发"
+memory teacher due
+```
+
+仅在相应授权下使用以下写入示例。开关持续记录时也要传完整目标正文，不能只写开关。无目标时可只记用户指定的持续记录范围。学习记录默认要求对应主题的当前目标已开启持续记录。只有用户明确要求保存本次结果时才用 `--once`，它不改变持续记录设置。不能用它重试未获授权的写入。
+
+```sh
+memory teacher save "排查计数错误" --kind mission --topic "Java 并发" --tracking on --source "用户要求持续记录"
+memory teacher save "原子性" --kind learning --topic "Java 并发" --result assisted --source "本轮练习"
+memory teacher save "排查计数错误" --kind mission --topic "Java 并发" --previous 目标ID --tracking off --source "用户要求停止记录"
+memory teacher save "连接超时" --kind learning --topic "HTTP" --once --result independent --source "用户要求记录本次测验"
+memory teacher save "教学偏好" --kind preference --source "用户明确指定"
+memory teacher save "计数器交错执行" --kind lesson --topic "Java 并发" --html --source "本次教学"
+memory teacher save "常见锁对照表" --kind reference --topic "Java 并发" --source "本次教学"
+```
+
+`--result` 区分答错或仍有误区（`missed`）、依靠提示（`assisted`）、仅自述基础（`reported`）、独立完成（`independent`）、独立迁移到新场景（`transfer`）。首次验证间隔为 1 天。到期后独立完成或迁移成功，依次延长至 3、7、14、30 天。提前答对保留原到期日，其他结果回到 1 天。`due` 按本地日期查询到期的当前记录，优先返回答错和依赖提示的项目。查询不会改期，也不会自动发送提醒。
+
+课程和速查表默认保存 Markdown。加 `--html` 时传入以 `<!doctype html>` 开头的完整 UTF-8 文档，脚本另存 Markdown 索引。用返回的 `path` 交付 HTML。只将老师编写并检查过的内容作为可执行的交互课件。
