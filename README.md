@@ -7,7 +7,7 @@
 - [Codex 使用指南](./docs/harness/codex.md) 介绍技能调用、子 Agent 和验证方法。
 - [总调度](./skills/poteto-mode/SKILL.md) 根据任务选择工作流。
 - [22 套工作流](./skills/poteto-mode/playbooks/) 定义执行步骤，例如[修复 Bug](./skills/poteto-mode/playbooks/bug-fix.md)、[开发功能](./skills/poteto-mode/playbooks/feature.md)和[重构](./skills/poteto-mode/playbooks/refactoring.md)。
-- [63 个技能](./skills/) 包括 39 个任务技能和 24 条工程原则。
+- [64 个技能](./skills/) 包括 40 个任务技能和 24 条工程原则。
 - [角色定义](./agents/) 包括[任务执行](./agents/poteto-agent.toml)、[注释审查](./agents/comment-sicko.toml)、[私人秘书](./agents/secretary.toml)和[私人老师](./agents/teacher.toml)。
 - [使用指南](./docs/guide/README.md) 提供常见开发任务的调用示例。
 
@@ -67,6 +67,7 @@
 | [`$poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
 | [`$requirements-analysis`](./skills/requirements-analysis/SKILL.md) | 仅手动调用。用 Matt Pocock 的 Grill Me 访谈和项目已有的 Reframe 整理开发需求。 |
 | [`$poteto-help`](./skills/poteto-help/SKILL.md) | you're new to pstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. runs only when you type `$poteto-help`. |
+| [`$logging`](./skills/logging/SKILL.md) | 为关键路径补充生产日志。例：`$logging 给报表导出加日志，让凌晨接到 P0 告警的工程师在五分钟内看出 503 出在哪一步。` |
 | [`$in-your-own-words`](./skills/in-your-own-words/SKILL.md) | you want the agent to play back your goal and the problem before it starts. runs only when you type `$in-your-own-words`. |
 | [`$sharpen`](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. runs only when you type `$sharpen`. |
 | [`$reframe`](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. runs only when you type `$reframe`. |

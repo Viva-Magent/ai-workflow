@@ -1,0 +1,6 @@
+interface:
+  display_name: "P0 故障日志"
+  short_description: "为关键路径补充生产日志，验证值班工程师能否凭日志定位故障"
+  default_prompt: "用 $logging 为当前改动补齐生产日志，验证凌晨接到 P0 告警的工程师能否仅凭日志在五分钟内定位故障。"
+policy:
+  allow_implicit_invocation: false
